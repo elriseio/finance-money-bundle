@@ -44,6 +44,7 @@
     "autoload-dev": {
         "psr-4": {
             "Elrise\\Finance\\Bundle\\Money\\Tests\\": "tests/",
+            "Elrise\\Finance\\Bundle\\Money\\Itests\\": "itests/",
             "Elrise\\Finance\\Bundle\\Money\\Bench\\": "bench/",
             "Money\\": "tests/Rules/Money/"
         }
