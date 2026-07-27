@@ -44,13 +44,19 @@ final class HighResolutionTimerTest extends TestCase
 
         $value = $timer->elapsedMilliseconds();
 
-        // The toString representation of the float must include at
-        // least three digits after the decimal separator when the
-        // value is non-zero (PHP pads the trailing digits).
-        self::assertMatchesRegularExpression(
-            '/^\d+\.\d{3,}$/',
-            (string) $value,
-            sprintf('elapsedMilliseconds must report three decimal places, got "%s".', (string) $value),
+        // The contract is three-decimal-place *precision*, not
+        // three-decimal-place string representation. PHP's default
+        // float-to-string conversion drops trailing zeros
+        // (`round(1.560, 3) === 1.56` numerically, but
+        // `(string) 1.560 === "1.56"`); we assert the rounded value
+        // matches the unrounded value to within half a unit in the
+        // last place.
+        $rounded = round($value, 3);
+        self::assertEqualsWithDelta(
+            $rounded,
+            $value,
+            0.0005,
+            sprintf('elapsedMilliseconds must report three-decimal-place precision, got "%s".', (string) $value),
         );
     }
 

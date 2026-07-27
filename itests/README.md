@@ -30,18 +30,23 @@ each is independent and can be composed into a multi-process run.
 |----------------|--------------------------|----------------------------------------------------------|
 | `bin/`         | DE-014                   | Operator-local bash wrappers invoked by Makefile `itests-*` targets (`itests-up.sh`, `itests-down.sh`, `itests-status.sh`, `itests-ps.sh`, `run-scenario.sh`) and the PHP-runtime probes (`db-counters.sh` analogues adapted to peak RSS / GC / opcache). |
 | `Fixtures/`    | DE-009                   | PHP-runtime fixtures: `Operands` (deterministic seeded operand / currency / multiplier factories) and `WorkloadShape` (read-only DTO with `default()` / `smoke()` shapes). |
-| `scenarios/`   | DE-010, DE-011           | CLI scenarios: `decimal_arithmetic.php`, `currency_conversion.php`, `fund_converter.php`, `exchange_rate_cache.php`. |
+| `scenarios/`   | DE-010 (base + `decimal_arithmetic`), DE-011 (the other three scenarios) | CLI scenarios: `decimal_arithmetic.php` (DE-010 — `Decimal\Decimal` hot path), `currency_conversion.php`, `fund_converter.php`, `exchange_rate_cache.php` (DE-011). The `AbstractScenario` base class plus the shared `Contract/ScenarioInterface`, `ScenarioContext`, `ScenarioResult` types live alongside (the contract types are under `Contract/`, the base and concrete classes are under `scenarios/`). |
 | `Runner/`      | DE-009 (primitives), DE-012, DE-013 | `HighResolutionTimer`, `ProcessMemoryProbe` (DE-009 — runtime primitives consumed by the metrics collector), `metrics.php` (DE-012 — fixed JSON contract), `parallel.php` (DE-013 — bounded worker pool + worker-model matrix). |
 | `reports/`     | DE-009..DE-013           | Per-run JSON artifacts; gitignored (operator-local); ships with `.gitkeep` and an empty `README.md` placeholder. |
 
 Each subdirectory owns a single downstream issue (or a small
 contiguous range), and every downstream issue MUST stay inside
-its assigned subdirectory. The `Fixtures/` and `Runner/`
-subdirectories use PascalCase to satisfy PSR-4 strict
-autoloading of `Elrise\Finance\Bundle\Money\Itests\`; the
-`bin/`, `scenarios/`, and `reports/` directories stay
-lowercase per the Wave 1 (DE-001) layout. No file under
-`src/`, `tests/` (beyond the DE-009 contract tests in
+its assigned subdirectory. The `Fixtures/` and `Runner/` and
+`Contract/` subdirectories use PascalCase to satisfy PSR-4
+strict autoloading of `Elrise\Finance\Bundle\Money\Itests\...`;
+the `bin/`, `scenarios/`, and `reports/` directories stay
+lowercase. The `scenarios/` directory mixes case at the file
+level by design: the CLI entry points are lowercase
+(`decimal_arithmetic.php`, `currency_conversion.php`, etc.)
+and the actual PHP classes are PascalCase
+(`AbstractScenario.php`, `DecimalArithmeticScenario.php`) so
+PSR-4 strict can locate them. No file under `src/`, `tests/`
+(beyond the DE-009 / DE-010 contract tests in
 `tests/Contract/Itests/`), `bench/`, `composer.json` runtime
 deps, `phpunit.xml.dist`, or `.github/workflows/ci.yml` may be
 touched by any Wave 7 commit. The only new workflow file
