@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ruleset xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/PHPCS/PHPCS/master/phpcs.xsd">
-    <description>finance-money-bundle coding standard (PSR-12 baseline + spacing rules).</description>
+    <description>finance-money-bundle coding standard (PSR-12 baseline + hot-path immutability and no-float guards).</description>
 
     <file>src</file>
     <file>tests</file>
+    <file>bench</file>
 
     <exclude-pattern>vendor/*</exclude-pattern>
     <exclude-pattern>build/*</exclude-pattern>
@@ -16,6 +17,12 @@
     <arg name="extensions" value="php"/>
     <arg name="parallel" value="8"/>
 
+    <!-- Custom Money standard (DE-006): hot-path guards for native float
+         and value-object immutability. installed_paths is the
+         conventional PHPCS mechanism to register a local standard
+         that lives outside vendor/. -->
+    <config name="installed_paths" value="tests/Rules"/>
+
     <rule ref="PSR12">
         <exclude name="Generic.Files.LineLength.TooLong"/>
         <exclude name="PSR12.Files.FileHeader.SpacingAfterBlock"/>
@@ -26,4 +33,7 @@
     <rule ref="Generic.WhiteSpace.DisallowTabIndent"/>
     <rule ref="Generic.WhiteSpace.ScopeIndent"/>
     <rule ref="Squiz.WhiteSpace.OperatorSpacing"/>
+
+    <rule ref="Money.HotPath.NoFloatOnMoneyHotPath"/>
+    <rule ref="Money.HotPath.ImmutabilityGuard"/>
 </ruleset>

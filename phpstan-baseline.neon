@@ -1,0 +1,20 @@
+# phpstan-baseline.neon
+#
+# PHPStan baseline for the bundle.
+#
+# This file is the canonical "allow-listed call sites" surface for
+# the ForbiddenBcFunctionInDecimalRule (DE-006) and any future
+# rule-level exemption. The current state is intentionally empty: the
+# rule allows `Decimal\Math` by class-name check, so no extra
+# per-call-site suppression is required. Future engine refactors that
+# introduce new direct `bcdiv` / `bcmod` / `bcscale` call sites in
+# the `Decimal\` namespace MUST either route through `Decimal\Math`
+# or extend the class-name allow-list in the rule itself, never add
+# a baseline entry here. A baseline entry is a contract exception,
+# not a workaround.
+#
+# Regenerate with:
+#   vendor/bin/phpstan analyse --generate-baseline=phpstan-baseline.neon
+
+parameters:
+    ignoreErrors: []

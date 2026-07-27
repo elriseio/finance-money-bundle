@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/PHPCSStandards/PHP_CodeSniffer/master/phpcs.xsd"
+         name="Money">
+    <description>Bundle-specific PHPCS rules for the elrise/finance-money-bundle hot path. Loaded via the project's phpcs.xml.dist `installed_paths` config.</description>
+
+    <rule ref="Money.HotPath.NoFloatOnMoneyHotPath"/>
+    <rule ref="Money.HotPath.ImmutabilityGuard"/>
+</ruleset>

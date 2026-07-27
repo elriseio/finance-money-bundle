@@ -3,12 +3,17 @@ parameters:
     paths:
         - src
         - tests
+        - bench
     treatPhpDocTypesAsCertain: false
+    reportUnmatchedIgnoredErrors: true
     excludePaths:
         analyseAndScan:
             - tests/Property/Decimal/ErisAutoloader.php
             - tests/Property/Decimal/DecimalPropertyTest.php
             - tests/Property/Money/MoneyPropertyTest.php
+            - tests/Rules
+            - tests/PHPStan
+            - tests/Unit/Guard
     ergebnis:
         noNullableReturnTypeDeclaration:
             enabled: false
@@ -22,3 +27,6 @@ parameters:
             enabled: false
 includes:
     - vendor/ergebnis/phpstan-rules/rules.neon
+    - phpstan-baseline.neon
+rules:
+    - Elrise\Finance\Bundle\Money\Tests\PHPStan\Rules\ForbiddenBcFunctionInDecimalRule
