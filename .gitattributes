@@ -1,0 +1,12 @@
+tests/              export-ignore
+bench/              export-ignore
+itests/             export-ignore
+Resources/          export-ignore
+.gitattributes      export-ignore
+.gitignore          export-ignore
+phpunit.xml.dist    export-ignore
+phpstan.neon        export-ignore
+phpcs.xml.dist      export-ignore
+phpbench.json       export-ignore
+composer.json       export-ignore
+.github/            export-ignore

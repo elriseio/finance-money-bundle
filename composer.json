@@ -1,0 +1,66 @@
+{
+    "name": "elriseio/finance-money-bundle",
+    "description": "Type-safe monetary value objects, currency registry, exchange-rate port, and Symfony Bundle integration for high-load financial applications.",
+    "type": "symfony-bundle",
+    "license": "MIT",
+    "homepage": "https://github.com/elriseio/finance-money-bundle",
+    "support": {
+        "issues": "https://github.com/elriseio/finance-money-bundle/issues",
+        "source": "https://github.com/elriseio/finance-money-bundle",
+        "docs": "https://github.com/elriseio/finance-money-bundle/tree/master/docs"
+    },
+    "authors": [
+        {
+        "name": "AlexK",
+        "email": "alexk@elrise.io"
+        }
+    ],
+    "keywords": [
+        "money",
+        "currency",
+        "decimal",
+        "bcmath",
+        "value-object",
+        "symfony-bundle",
+        "finance"
+    ],
+    "require": {
+        "php": "^8.3",
+        "ext-bcmath": "*"
+    },
+    "require-dev": {
+        "ergebnis/phpstan-rules": "^2",
+        "phpbench/phpbench": "^1.2",
+        "phpstan/phpstan": "^2.1.35",
+        "phpunit/phpunit": "^11.5",
+        "squizlabs/php_codesniffer": "^3.7"
+    },
+    "autoload": {
+        "psr-4": {
+            "Elrise\\Finance\\Bundle\\Money\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Elrise\\Finance\\Bundle\\Money\\Tests\\": "tests/",
+            "Elrise\\Finance\\Bundle\\Money\\Bench\\": "bench/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "optimize-autoloader": true,
+        "allow-plugins": {
+            "ergebnis/composer-normalize": true,
+            "php-http/discovery": true
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "stan": "phpstan analyse src tests",
+        "cs": "phpcs",
+        "guard": "phpstan && phpcs",
+        "bench": "phpbench run --report=aggregate"
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

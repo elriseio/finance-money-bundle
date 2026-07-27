@@ -1,0 +1,8 @@
+parameters:
+    level: 8
+    paths:
+        - src
+        - tests
+    treatPhpDocTypesAsCertain: false
+includes:
+    - vendor/ergebnis/phpstan-rules/rules.neon

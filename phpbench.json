@@ -1,0 +1,4 @@
+{
+    "runner.path": "bench",
+    "runner.bootstrap": "vendor/autoload.php"
+}

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+         cacheDirectory=".phpunit.cache"
+         executionOrder="depends,defects"
+         failOnWarning="true"
+         failOnRisky="true"
+         beStrictAboutOutputDuringTests="true"
+         beStrictAboutTestsThatDoNotTestAnything="true"
+         displayDetailsOnTestsThatTriggerWarnings="true"
+         displayDetailsOnTestsThatTriggerNotices="true">
+    <testsuites>
+        <testsuite name="Unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
+        <testsuite name="Contract">
+            <directory>tests/Contract</directory>
+        </testsuite>
+        <testsuite name="Property">
+            <directory>tests/Property</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>src/Decimal</directory>
+            <directory>src/Currency</directory>
+            <directory>src/Exception</directory>
+        </include>
+    </source>
+    <!--
+        Coverage thresholds (85% lines / 80% branches) are enforced once a
+        coverage driver is available and concrete code lives in
+        src/Decimal, src/Currency, src/Exception. PHPUnit 11.5.56 requires
+        the enforcement block to be enabled via the CLI flag or a coverage
+        driver (xdebug/pcov); the empty src/ tree at Wave 1 has nothing to
+        measure, so the block stays commented until DE-002 / DE-003 / DE-005
+        land.
+    -->
+</phpunit>

@@ -1,0 +1,24 @@
+Issues/
+Makefile.agent
+.symposium/
+memory.json
+.env
+sys_docs/
+Makefile
+
+# Composer / library mode (DE-001)
+vendor/
+composer.lock
+
+# PHPUnit cache and result cache
+.phpunit.cache/
+.phpunit.result.cache
+
+# Build / runtime artefacts
+var/
+build/
+
+# Editor / OS noise
+.idea/
+.vscode/
+.DS_Store
