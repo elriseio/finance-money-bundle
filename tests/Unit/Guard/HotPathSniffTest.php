@@ -179,6 +179,14 @@ final class HotPathSniffTest extends TestCase
             require_once dirname($this->phpCodesnifferAutoload()) . '/src/Util/Tokens.php';
         }
 
+        // Register the bundle-local `Money` standard via an absolute path
+        // before any Config is constructed. Without this, Standards::
+        // getInstalledStandardPath('Money') returns null (no global
+        // PHPCS config is read here), and PHP 8+ throws ValueError
+        // "Path must not be empty" from file_get_contents('') when
+        // Ruleset tries to load the unresolved standard.
+        Config::setConfigData('installed_paths', $this->rulesPath(), true);
+
         $config = new Config([], false);
         $config->standards = ['Money'];
         $config->extensions = ['php' => 'PHP'];
@@ -208,5 +216,18 @@ final class HotPathSniffTest extends TestCase
         }
 
         return $autoload;
+    }
+
+    /**
+     * Absolute path to the directory that contains the `Money` PHPCS
+     * standard (must be set as `installed_paths` so Standards::getInstalledStandardPath
+     * resolves the standard without depending on the global
+     * `vendor/squizlabs/php_codesniffer/CodeSniffer.conf` file).
+     */
+    private function rulesPath(): string
+    {
+        $projectRoot = dirname(__DIR__, 3);
+
+        return $projectRoot . '/tests/Rules';
     }
 }
