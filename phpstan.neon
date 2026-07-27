@@ -22,6 +22,11 @@ parameters:
             enabled: false
         noParameterWithNullDefaultValue:
             enabled: false
+        # Symfony's Bundle::build() contract requires a ContainerBuilder
+        # parameter; the rule's blanket "no container injection" is
+        # incompatible with the bundle base class.
+        noParameterWithContainerTypeDeclaration:
+            enabled: false
 includes:
     - vendor/ergebnis/phpstan-rules/rules.neon
     - phpstan-baseline.neon
