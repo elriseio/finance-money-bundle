@@ -1,0 +1,37 @@
+name: finance-money-bundle-itests
+
+# Operator-local stack for Wave 1 (DE-002+).
+# Pattern adapted from ../dbal-manager/itests/docker-compose.yml and the
+# Symfony recipes used by other Elrise bundles: one ephemeral service, no
+# volumes for code (bind mount), no exposed ports (CLI-only).
+#
+# The compose file exists so that any operator can reproduce the PHP+bcmath
+# runtime in one command (`docker compose -f itests/docker-compose.yml run --rm php`).
+# It is gitignored as a "*.local" file? No — it is intentionally tracked so
+# the runner layout is reproducible across machines.
+
+services:
+  php:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: finance-money-bundle-php:dev
+    container_name: finance_money_bundle_php
+    working_dir: /app
+    volumes:
+      - ..:/app
+    environment:
+      COMPOSER_ALLOW_SUPERUSER: "1"
+      COMPOSER_MEMORY_LIMIT: "-1"
+      # git refuses to operate on a working tree that is owned by another
+      # user (the bind mount from the host). Marking the bind mount as safe
+      # is the only way to keep `composer install` and `git rev-parse`
+      # working inside the container.
+      GIT_CONFIG_GLOBAL: /tmp/gitconfig
+    # The default bridge network on this host blocks outbound IPv4
+    # connections to repo.packagist.org (composer install times out
+    # with curl error 28 even though DNS resolves). The Wave 1 stack
+    # is CLI-only and operator-local, so we explicitly opt into
+    # host networking for outbound traffic.
+    network_mode: host
+    command: ["php", "-v"]

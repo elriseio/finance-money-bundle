@@ -11,7 +11,7 @@
     },
     "authors": [
         {
-        "name": "AlexK",
+        "name": "Alex K",
         "email": "alexk@elrise.io"
         }
     ],
@@ -30,6 +30,7 @@
     },
     "require-dev": {
         "ergebnis/phpstan-rules": "^2",
+        "giorgiosironi/eris": "^0.10",
         "phpbench/phpbench": "^1.2",
         "phpstan/phpstan": "^2.1.35",
         "phpunit/phpunit": "^11.5",

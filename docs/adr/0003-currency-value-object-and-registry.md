@@ -57,6 +57,50 @@ The default registry ships a curated catalogue generated at build time and valid
 
 The catalogue is versioned (`catalogue_version`) and exposed for diagnostics; a missing version match is a hard error in the container compile pass.
 
+### Curated catalogue v1 scope (locked 2026-07-27 by operator)
+
+The curated catalogue ships with **exactly four (4) codes** covering
+the range of `scale` the host application is reasonably expected
+to encounter, from Bitcoin's smallest unit down to small fiat-like
+display scales. The point is **not** to be a global registry; the
+point is to verify that the bundle's scale, rounding, and
+currency-type machinery work across the full production scale
+range without rounding or precision failures.
+
+```
+BTC  scale=8   type=Crypto    (top of the range; satoshi-level arithmetic)
+ETH  scale=18  type=Crypto    (mid-range; wei-level arithmetic)
+USDT scale=6   type=Crypto    (low-mid; stablecoin, decimal precision)
+XOF  scale=0   type=Fiat      (bottom; zero-decimal fiat, rounding edge case)
+```
+
+Rationale:
+
+- `BTC` and `ETH` together exercise the high-precision end of the
+  crypto scale range (8 and 18 decimals) and the two common
+  external multipliers via `FundConverter` (`100000000` for BTC
+  satoshi, `10^18` for ETH wei).
+- `USDT` exercises the stablecoin mid-range (6 decimals) and the
+  single-network vs multi-network symmetry without pre-loading
+  the chain-specific catalogue subset (`USDTT`, `USDTE`,
+  `BNBBSC`, etc., are out of v1 scope).
+- `XOF` (West African CFA franc) exercises the zero-decimal fiat
+  edge — important because `quantize(0, ...)` is a frequent
+  rounding-test branch and `JPY` is not the only zero-decimal
+  fiat in ISO-4217.
+- The bundle does **not** ship more codes than these four. Host
+  applications register their own currencies through
+  `CurrencyRegistry::mutable()->register(...)` when they need
+  more. DE-003 builds the catalogue from this four-code
+  baseline; Wave 5 (DE-026..DE-030, ADR-0008) does not extend
+  the core catalogue from a sub-package, only from
+  application-level configuration.
+- A future ADR may add `USD`, `EUR`, `RUB`, `KZT`, etc. as a
+  separate task when a real host application needs them. Adding
+  codes is a data change, not an architectural change; the v1
+  baseline is intentionally minimal so that the
+  "what does v1 contain?" question has a sharp answer.
+
 ## Alternatives
 
 1. Use Doctrine or a DB-backed catalogue. Rejected for the hot path; the catalogue is configuration, not application data. Optional adapter packages may provide DB-backed extensions.

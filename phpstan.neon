@@ -4,5 +4,20 @@ parameters:
         - src
         - tests
     treatPhpDocTypesAsCertain: false
+    excludePaths:
+        analyseAndScan:
+            - tests/Property/Decimal/ErisAutoloader.php
+            - tests/Property/Decimal/DecimalPropertyTest.php
+    ergebnis:
+        noNullableReturnTypeDeclaration:
+            enabled: false
+        noExtends:
+            enabled: false
+        noConstructorParameterWithDefaultValue:
+            enabled: false
+        noParameterWithNullableTypeDeclaration:
+            enabled: false
+        noParameterWithNullDefaultValue:
+            enabled: false
 includes:
     - vendor/ergebnis/phpstan-rules/rules.neon

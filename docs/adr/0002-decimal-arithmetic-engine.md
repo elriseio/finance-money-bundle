@@ -37,6 +37,30 @@ Adopt a `Decimal\Decimal` value type as the internal arithmetic primitive of the
 
 Rounding modes are an explicit enumeration on the value type (`HALF_UP`, `HALF_EVEN`, `HALF_DOWN`, `DOWN`, `UP`, `CEILING`, `FLOOR`) selected per operation. The default for the public `Money` API is `HALF_UP` because production billing in the reference archive relies on it.
 
+### Backend selection (locked 2026-07-27 by operator)
+
+The core backend is `ext-bcmath` and **only** `ext-bcmath`. The
+bundle does not ship alternative decimal backends and does not
+consume `brick/math` (or any other third-party decimal library)
+transitively. The rationale:
+
+- BCmath is a standard PHP extension, present on every supported
+  PHP runtime since 7.x; requiring it keeps the core dependency
+  surface at one extension, not one Composer package.
+- A `brick/math` adapter would invert the dependency relationship
+  (the core would depend on a third-party numeric type for its
+  hot path); that inversion is out of scope for a financial
+  primitive the bundle must control.
+- Any future alternative backend (for example, a pure-PHP fallback
+  for runtime environments where BCMath is unavailable, or a
+  hardware-accelerated backend) MUST come in through a separate
+  Composer sub-package implementing the same internal contract;
+  the core continues to assume BCMath.
+
+When BCMath is not loaded, `BcmMathUnavailableException` (DE-005)
+is raised at the first construction of `Decimal\Math`. There is no
+soft-fail fallback in the core.
+
 ## Alternatives
 
 1. Use `brick/math` as the core. Rejected because it ties the bundle to one third-party dependency for a primitive the bundle must control. The bundle may consume `brick/math` from an adapter but must not require it transitively.
@@ -59,7 +83,12 @@ Rounding modes are an explicit enumeration on the value type (`HALF_UP`, `HALF_E
 
 ## Acceptance criteria
 
-- all `Decimal\Decimal` arithmetic uses BCMath only;
+- all `Decimal\Decimal` arithmetic uses BCMath only; no
+  `brick/math` import lives in `src/Decimal/`;
 - rounding mode is explicit and the chosen default matches the production reference;
 - public API returns only `string`, `int`, or `bool`;
-- contract tests pass on PHP 8.2, 8.3, 8.4 with BCMath available and unavailable (degrade to a strict-locale error in the latter case).
+- contract tests pass on PHP 8.2, 8.3, 8.4 with BCMath available;
+  on a runtime where BCMath is not loaded the first
+  `Decimal\Math` constructor throws
+  `BcmMathUnavailableException` (from DE-005) and the test suite
+  treats that as the expected pass condition.
