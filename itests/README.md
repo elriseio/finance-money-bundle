@@ -1,26 +1,134 @@
-# finance-money-bundle itests/ — operator-local dev runtime
+# itests/ — integration load-testing pipeline
 
-The `itests/` directory ships the **operator-local PHP runtime** for
-finance-money-bundle. The pattern is adapted from sibling Elrise
-bundles (see `dbal-manager/itests/`, `entity_updater_bundle/itests/`,
-`doctrine-shard-manager-bundle/itests/`).
+## What this is
 
-The directory is **not** about integration tests in the DE-008 sense
-(itests/ as the test directory layout, owned by DE-008 / Wave 2).
-The Wave 1 dev runtime is intentionally shipped here to centralize
-the PHP+bcmath toolchain in the same `itests/` tree that Wave 2 will
-re-use for actual integration scenarios.
+`itests/` is the integration load-testing subsystem of the
+`finance-money-bundle`. It runs the project's real monetary hot
+paths (decimal arithmetic, currency conversion, fund-converter
+round-trips, exchange-rate cache) under controlled concurrency on
+the PHP runtime, with a fixed JSON metrics contract and a CI
+smoke gate. It exists because `bench/` only covers single-process
+micro-benchmarks on synthetic shapes (see ADR-0011).
 
-## Components
+The four canonical scenarios are `decimal_arithmetic`,
+`currency_conversion`, `fund_converter`, and `exchange_rate_cache`;
+each is independent and can be composed into a multi-process run.
 
-| File | Purpose |
-|---|---|
-| `Dockerfile` | `php:8.3-cli-bookworm` + `ext-bcmath` + composer |
-| `docker-compose.yml` | Single `php` service, bind-mount the repo |
-| `bin/dev-up.sh` | Build the image and confirm `ext-bcmath` is loaded |
-| `bin/dev-run.sh` | Run an arbitrary command inside the container |
+## How it differs from `bench/`
 
-## Quick start
+| Dimension   | `bench/`                                        | `itests/`                                                |
+|-------------|-------------------------------------------------|----------------------------------------------------------|
+| Process     | single PHP process                              | bounded worker pool (`proc_open`, opt-in concurrency)    |
+| Tooling     | `phpbench/phpbench` (`Revs`/`Iterations` loop)  | CLI scenarios invoked as `php itests/scenarios/<name>.php` |
+| Shape       | synthetic — each subject builds its own shape   | realistic seed dataset (operands, currencies, exchange rates, multipliers) |
+| Counters    | wall-clock + memory delta                       | wall-clock + p50/p95/p99 latency + peak RSS + opcache/JIT status |
+| CI          | opt-in (`composer bench` is not gated)          | smoke gate on push to `develop` and PRs into `master`    |
+
+## Layout
+
+| Path           | Owner issue              | Purpose                                                  |
+|----------------|--------------------------|----------------------------------------------------------|
+| `bin/`         | DE-014                   | Operator-local bash wrappers invoked by Makefile `itests-*` targets (`itests-up.sh`, `itests-down.sh`, `itests-status.sh`, `itests-ps.sh`, `run-scenario.sh`) and the PHP-runtime probes (`db-counters.sh` analogues adapted to peak RSS / GC / opcache). |
+| `fixtures/`    | DE-009                   | PHP-runtime fixtures: `Operands`, `WorkloadShape`, deterministic seeded random source. |
+| `scenarios/`   | DE-010, DE-011           | CLI scenarios: `decimal_arithmetic.php`, `currency_conversion.php`, `fund_converter.php`, `exchange_rate_cache.php`. |
+| `runner/`      | DE-012, DE-013           | `metrics.php` (fixed JSON contract) and `parallel.php` (bounded worker pool + worker-model matrix). |
+| `reports/`     | DE-009..DE-013           | Per-run JSON artifacts; gitignored (operator-local); ships with `.gitkeep` and an empty `README.md` placeholder. |
+
+Each subdirectory owns a single downstream issue (or a small
+contiguous range), and every downstream issue MUST stay inside
+its assigned subdirectory. No file under `src/`, `tests/`,
+`bench/`, `composer.json` (runtime deps), `phpunit.xml.dist`,
+or `.github/workflows/ci.yml` may be touched by any Wave 7
+commit. The only new workflow file allowed is
+`.github/workflows/itests-smoke.yml` (DE-014).
+
+## Invariants
+
+These seven properties are fixed by ADR-0011 § Decision and
+enforced by every Wave 7 commit:
+
+1. **Bounded scope:** all files live under `itests/`. No edits to
+   `src/`, `tests/`, `bench/`, `composer.json` runtime deps,
+   `phpunit.xml.dist`, or `.github/workflows/ci.yml`. New workflow
+   file allowed: `.github/workflows/itests-smoke.yml`. The
+   `Makefile` and `docs/` may grow with cross-link entries but the
+   only file under `itests/` that ships documentation is
+   `itests/README.md`.
+2. **Self-contained environment:** `itests/bin/` ships operator-
+   local bash wrappers (no Docker required for the smoke gate;
+   the smoke uses PHP's built-in dev server in a background process
+   for the only HTTP-style probe in the bundle, and `proc_open`
+   for the parallel runner). When the operator wants a full
+   realistic environment, `itests/docker-compose.yml` may bring up
+   RoadRunner or FrankenPHP; the CI smoke does not require Docker.
+3. **PHP-runtime scenarios:** `itests/scenarios/*.php` are runnable
+   as `php itests/scenarios/<name>.php` with structured JSON
+   output (one line per scenario run, plus a per-run artifact in
+   `itests/reports/`). Scenarios are independent and can be
+   composed. The four canonical scenarios are:
+   - `decimal_arithmetic.php` — exercises `Decimal\Decimal::plus`,
+     `::multipliedBy`, `::quantize` under load;
+   - `currency_conversion.php` — exercises the `FundConverter` with
+     `externalMultiplier` for Stripe-like (mult=100) and
+     Binance-like (mult=100000000) shapes;
+   - `fund_converter.php` — exercises the round-trip
+     `toCanonical` / `fromCanonical` paths across all rounding
+     modes;
+   - `exchange_rate_cache.php` — exercises the
+     `CachedExchangeRateProvider` decorator with a stub
+     `HttpExchangeRateProvider` (no network), measuring hit / miss
+     / expiry / eviction paths.
+4. **Concurrency-capable:** `itests/runner/parallel.php` drives
+   multiple scenario processes via `proc_open` with a bounded worker
+   pool. Single-process mode is the default (CI smoke); parallel
+   mode is operator-local only.
+5. **Worker-model matrix:** the smoke gate runs the same scenarios
+   in three worker models in turn: `fpm` (PHP built-in dev
+   server behind nginx-style request boundaries), `cli-loop`
+   (single long-running PHP process loop), and `roadrunner`
+   (RoadRunner binary if present in CI image; otherwise the
+   smoke skips that model and reports `skipped: not installed`).
+6. **Metrics contract:** `itests/runner/metrics.php` exposes a
+   fixed JSON shape per run:
+   `{envelope_version, run_id, scenario, worker_model, started_at,
+   finished_at, duration_s, ops_per_sec, peak_rss_bytes,
+   latency_p50_ms, latency_p95_ms, latency_p99_ms, errors,
+   scenario_result: {…}, memory_growth_bytes, gc_runs}`. New
+   fields MAY be added (forward-compatible); existing fields MUST
+   NOT be renamed.
+7. **CI smoke gate:** `.github/workflows/itests-smoke.yml` runs a
+   small workload (1k ops per scenario, 1 worker, 3 worker
+   models) on every push to `develop` and on PRs into `master`.
+   Failure blocks merge; the workflow writes a summary comment on
+   the PR with the JSON envelope inlined.
+
+## Status
+
+- Architectural decision: see
+  [`docs/adr/0011-integration-load-testing-pipeline.md`](../docs/adr/0011-integration-load-testing-pipeline.md).
+- Wave plan: see [`docs/ROADMAP.md`](../docs/ROADMAP.md) (Wave 7
+  entry; the `## Test Architecture` table cross-links this
+  README).
+- 7-issue decomposition (this slice + DE-009..DE-014): see
+  [`Issues/open/developer/README.md`](../Issues/open/developer/README.md)
+  for the open-issues table.
+
+This directory is intentionally minimal after DE-008 closes.
+Every downstream issue adds the files its assigned subdirectory
+requires; no issue adds files outside its assignment. The first
+slice establishes the layout and the contract; subsequent slices
+fill in fixtures, scenarios, the metrics + parallel runner, the
+worker-model matrix, and the CI smoke gate.
+
+## Operator-local dev runtime (pre-Wave-7)
+
+The `Dockerfile`, `docker-compose.yml`, and `bin/dev-up.sh` /
+`bin/dev-run.sh` were shipped by DE-001 (Wave 1 bootstrap) and
+remain in place. They are the **operator-local PHP runtime** for
+unit / contract / property-based test suites, and are unrelated
+to the Wave 7 load-testing scenarios above.
+
+Quick start:
 
 ```bash
 # Build the image and confirm BCMath is loaded (one-time)
@@ -28,23 +136,12 @@ itests/bin/dev-up.sh
 
 # Run the test / static-analysis / coding-standard suites
 itests/bin/dev-run.sh composer test -- --testsuite=Unit
+itests/bin/dev-run.sh composer test -- --testsuite=Contract
 itests/bin/dev-run.sh composer test -- --testsuite=Property
-itests/bin/dev-run.sh composer stan
-itests/bin/dev-run.sh composer cs
-
-# Open an interactive shell inside the container
-itests/bin/dev-run.sh bash
 ```
 
-## Why the runtime lives in itests/
-
-The name `itests/` predates the Wave-2 integration-test layout (DE-008).
-Reusing the directory keeps the operator tooling grouped under one
-tree and avoids `docker/` vs `itests/` naming drift across bundles.
-
-## See also
-
-- `docs/adr/0011-integration-load-testing-pipeline.md` — the Wave 2
-  pipeline that re-uses this runtime.
-- `Issues/open/developer/DE-008_itests_directory_layout_and_readme.md`
-  — the formal directory layout that Wave 1 already conforms to.
+The container is a single `php:8.3-cli-bookworm + ext-bcmath`
+service; the repo is bind-mounted so host edits are visible
+inside the container without a rebuild. Wave 7 reuses this
+runtime as the host for the four canonical scenarios (no
+additional Docker services required for the smoke gate).

@@ -74,7 +74,9 @@ clear CI gate:
 | Contract | `tests/Contract/` | PHPUnit | Tests that pin the public API surface (parameter types, return types, exception taxonomy). | required on every push |
 | Property-based | `tests/Property/` | PHPUnit + Eris | Randomised invariant tests for the core arithmetic and registry. | required on every push |
 | Micro-bench | `bench/` | phpbench/phpbench | Synthetic-shape single-process throughput for the four hot paths. | opt-in (`composer bench`) |
-| Integration load-testing | `itests/` | PHP CLI + bash + proc_open | Real-runtime multi-process concurrency signal with a fixed JSON metrics contract. | smoke gate on push to `develop` and PRs into `master` (Wave 7, ADR-0011) |
+| Integration load-testing | `itests/` | PHP CLI + bash + proc_open | Real-runtime multi-process concurrency signal with a fixed JSON metrics contract. | smoke gate on push to `develop` and PRs into `master` (Wave 7, ADR-0011) [^itests] |
+
+[^itests]: see [`itests/README.md`](../../itests/README.md) for the canonical seven invariants (ADR-0011 § Decision) and the per-subdirectory ownership table.
 
 ## Deferred Decisions
 

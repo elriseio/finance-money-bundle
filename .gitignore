@@ -18,6 +18,9 @@ composer.lock
 var/
 build/
 
+# itests/ Wave 7 (DE-008): per-run JSON artifacts are operator-local
+itests/reports/*.json
+
 # Editor / OS noise
 .idea/
 .vscode/
