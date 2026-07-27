@@ -44,6 +44,46 @@ Define `Money` as a `final readonly` class with the following contract:
 
 Currency mismatch is rejected in the constructor of derived operations. `Money::of(..., 'USD')->plus(Money::of(..., 'EUR'))` is a static-level error, not a runtime ambiguity. The contract is enforced by a static analysis rule.
 
+### `changeExponent` is intentionally not part of the API
+
+The bundle **does not** expose `Money::changeExponent(int $newScale)`.
+This is a deliberate divergence from the reference implementation
+`vendor/eco/framework/Finance/PreciseNumber.php`, whose
+`changeExponent(int)` exists to rescale the amount string after a
+conversion to the target currency's exponent.
+
+In our model the conversion path already handles the equivalent
+rescale: `Money::convert()` quantises the result to the target
+currency's `Currency::$scale` (see `src/Money.php::convert()`),
+so the resulting `Money` always carries the target-currency scale.
+The reference implementation's post-conversion `changeExponent`
+call is therefore redundant here.
+
+The decision is rooted in two semantic concerns:
+
+1. **Scale belongs to `Currency`, not to `Money`.** A `Money`
+   instance whose amount string is padded or truncated to a
+   different scale while the `Currency` stays the same is a
+   `Money(0.00100000 USD)` that still claims to be USD — but the
+   natural interpretation of the canonical string is misaligned
+   with the currency. A caller that genuinely wants a different
+   scale is almost always converting to a different currency; the
+   clear path is `Money::of($this->canonicalString(), $newCurrency)`.
+
+2. **Lossy rescaling is a footgun.** Down-scaling (e.g. 8 → 2)
+   truncates digits. The bundle's value-object contract is that the
+   canonical string is lossless for the currency; exposing a
+   lossy-rescaling utility on the value object invites accidental
+   data loss without a clear migration path.
+
+Consumers that need a different scale must construct a new
+`Money` with the target `Currency`. The reference implementation's
+`PreciseNumber::changeExponent()` is therefore redundant in this
+model. The `MathScaleException` raised by `Decimal::changeExponent()`
+covers the cases where a consumer does need to rescale the
+underlying string at the `Decimal` layer; the bundle just does
+not re-export that helper as a `Money` method.
+
 ## Alternatives
 
 1. Expose `setAmount`/`setCurrency` mutators. Rejected: violates immutability and auditability.
