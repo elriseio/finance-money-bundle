@@ -1,0 +1,141 @@
+# itests-smoke — Wave 7 CI smoke gate (DE-014, ADR-0011)
+#
+# Runs the four canonical scenarios (decimal_arithmetic,
+# currency_conversion, fund_converter, exchange_rate_cache) in
+# single-process mode against the smoke workload shape (100 ops).
+# The job fails when any scenario exits non-zero or any envelope
+# fails `EnvelopeGuard::assertNoAmounts`. On success, the four
+# canonical scenarios' envelopes are written to
+# `itests/reports/*.json` and uploaded as the
+# `itests-smoke-envelopes` workflow artifact.
+#
+# Triggers: push to develop, PRs into master / develop, manual
+# dispatch. The `concurrency:` block cancels in-flight runs on
+# the same PR ref so a fast-iterating branch does not pile up.
+
+name: itests-smoke
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+    branches: [master, develop]
+  workflow_dispatch:
+
+concurrency:
+  group: itests-smoke-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  itests-smoke:
+    name: itests smoke gate (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php:
+          - '8.3'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP ${{ matrix.php }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: bcmath
+
+      - name: Cache Composer dependencies
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-itests-${{ matrix.php }}-${{ hashFiles('composer.json') }}
+          restore-keys: composer-itests-${{ matrix.php }}-
+
+      - name: Validate composer.json
+        run: composer validate --strict
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Prepare itests/reports directory
+        run: mkdir -p itests/reports
+
+      - name: Run decimal_arithmetic scenario (smoke)
+        id: decimal_arithmetic
+        run: |
+          bash itests/bin/smoke-scenario.sh decimal_arithmetic --shape smoke | tee itests/reports/decimal_arithmetic.smoke.json
+          bash itests/bin/run-parallel.sh --scenario decimal_arithmetic --worker-model cli-loop --workers 1 --shape smoke \
+            | tee -a itests/reports/decimal_arithmetic.parallel.txt
+
+      - name: Run currency_conversion scenario (smoke)
+        id: currency_conversion
+        run: |
+          bash itests/bin/smoke-scenario.sh currency_conversion --shape smoke | tee itests/reports/currency_conversion.smoke.json
+          bash itests/bin/run-parallel.sh --scenario currency_conversion --worker-model cli-loop --workers 1 --shape smoke \
+            | tee -a itests/reports/currency_conversion.parallel.txt
+
+      - name: Run fund_converter scenario (smoke)
+        id: fund_converter
+        run: |
+          bash itests/bin/smoke-scenario.sh fund_converter --shape smoke | tee itests/reports/fund_converter.smoke.json
+          bash itests/bin/run-parallel.sh --scenario fund_converter --worker-model cli-loop --workers 1 --shape smoke \
+            | tee -a itests/reports/fund_converter.parallel.txt
+
+      - name: Run exchange_rate_cache scenario (smoke)
+        id: exchange_rate_cache
+        run: |
+          bash itests/bin/smoke-scenario.sh exchange_rate_cache --shape smoke | tee itests/reports/exchange_rate_cache.smoke.json
+          bash itests/bin/run-parallel.sh --scenario exchange_rate_cache --worker-model cli-loop --workers 1 --shape smoke \
+            | tee -a itests/reports/exchange_rate_cache.parallel.txt
+
+      - name: Compose PR summary
+        id: summary
+        if: always()
+        run: |
+          {
+            echo "## itests smoke summary"
+            echo
+            echo '`scenario,worker_model,workers,concurrency,ops_per_sec,p99_ms`'
+            echo
+            for s in decimal_arithmetic currency_conversion fund_converter exchange_rate_cache; do
+              if [ -f "itests/reports/${s}.parallel.txt" ]; then
+                tail -n 1 "itests/reports/${s}.parallel.txt"
+              fi
+            done
+          } > itests-reports/summary.md
+          mkdir -p itests-reports
+          {
+            echo "## itests smoke summary"
+            echo
+            echo '`scenario,worker_model,workers,concurrency,ops_per_sec,p99_ms`'
+            echo
+            for s in decimal_arithmetic currency_conversion fund_converter exchange_rate_cache; do
+              if [ -f "itests/reports/${s}.parallel.txt" ]; then
+                tail -n 1 "itests/reports/${s}.parallel.txt"
+              fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload smoke envelopes artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: itests-smoke-envelopes
+          path: |
+            itests/reports/*.json
+            itests/reports/*.parallel.txt
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Smoke gate status
+        if: always()
+        run: |
+          if [ "${{ needs.itests-smoke.result }}" != "success" ]; then
+            echo "itests smoke failed; see logs above." >&2
+            exit 1
+          fi
+          echo "itests smoke gate passed."

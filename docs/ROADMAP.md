@@ -48,6 +48,44 @@ Benchmark hot paths, validate worker safety, define latency and memory budgets, 
 
 Add separately installable Forms, Serializer, Doctrine, and other persistence integrations only after core and bundle contracts are stable.
 
+### Wave 6 — Documentation and Operator Workflow
+
+Polish the operator-facing surfaces: docs review pass, scenario examples, exchange-rate sample wiring. Wave 6 unblocks Wave 7 because the CI smoke gate depends on the documented operator surfaces.
+
+### Wave 7 — Integration Load-Testing Pipeline
+
+Status: done (DE-008 .. DE-014)
+
+Goal: ship the deterministic integration load-testing subsystem
+(`itests/`) that closes the high-load acceptance claim from
+Wave 0 / Wave 4. Each slice is a single self-contained issue:
+
+- DE-008: `itests/` directory layout and README
+- DE-009: PHP-runtime fixtures and metric primitives
+  (`Operands`, `WorkloadShape`, `HighResolutionTimer`,
+  `ProcessMemoryProbe`)
+- DE-010: `decimal_arithmetic` scenario + `AbstractScenario`
+  base + `ScenarioInterface` / `ScenarioContext` / `ScenarioResult`
+  contract types + `itests/bin/smoke-scenario.sh`
+- DE-011: `currency_conversion`, `fund_converter`,
+  `exchange_rate_cache` scenarios + `FundConverter` stub +
+  `CachedExchangeRateProvider`
+- DE-012: `MetricsCollector` (canonical envelope) +
+  `EnvelopeGuard` (no-amount guard) + `NoAmountRegex` (single
+  source of truth) + `composer itests:envelope` script
+- DE-013: bounded worker-pool parallel runner with the
+  three-model worker matrix (`fpm` / `cli-loop` / `roadrunner`)
+- DE-014: `.github/workflows/itests-smoke.yml` CI smoke gate +
+  `bench/README.md` cross-link
+
+The CI smoke gate (`.github/workflows/itests-smoke.yml`) runs
+the four canonical scenarios in single-process mode against the
+smoke workload shape (100 ops) on every push to `develop` and
+every PR into `master` / `develop`. Failure blocks merge.
+
+After DE-014 lands, the bundle is ready for the `v0.1.0` tag
+with the `itests-smoke` gate wired into the protected branch.
+
 ### Wave 6 — Production Release
 
 Publish compatibility policy, upgrade guidance, operational dashboards, load-test evidence, security review results, and a versioned release checklist.
