@@ -405,6 +405,21 @@ final readonly class Money implements MoneyInterface
     }
 
     /**
+     * Render `$symbol` followed by `$value` verbatim. The bundle does not
+     * look up symbols internally; hosts pass them in per-locale at the UI edge.
+     *
+     * @param string $value     Pre-formatted decimal string the caller wants to display.
+     * @param int    $precision Display precision hint (declared per spec; not used internally).
+     * @param string $symbol    Display symbol (e.g. '$', '€', '₿'). Inserted verbatim.
+     */
+    public function beautify(string $value, int $precision, string $symbol): string
+    {
+        unset($precision);
+
+        return $symbol . ' ' . $value;
+    }
+
+    /**
      * @return array{amount: string, currency: string}
      */
     public function jsonSerialize(): array

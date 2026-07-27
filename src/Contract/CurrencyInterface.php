@@ -40,18 +40,6 @@ interface CurrencyInterface
     public function type(): \Elrise\Finance\Bundle\Money\Currency\CurrencyType;
 
     /**
-     * Preferred display symbol. Defaults to the code when the
-     * catalogue entry did not declare one.
-     */
-    public function symbol(): string;
-
-    /**
-     * English name. Defaults to the code when the catalogue entry
-     * did not declare one.
-     */
-    public function name(): string;
-
-    /**
      * Identity by `code()` only. Two currencies with the same code
      * but different scale / symbol / name are considered the same
      * currency; the registry always returns the canonical entry
