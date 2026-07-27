@@ -23,6 +23,27 @@ each is independent and can be composed into a multi-process run.
 | Shape       | synthetic — each subject builds its own shape   | realistic seed dataset (operands, currencies, exchange rates, multipliers) |
 | Counters    | wall-clock + memory delta                       | wall-clock + p50/p95/p99 latency + peak RSS + opcache/JIT status |
 | CI          | opt-in (`composer bench` is not gated)          | smoke gate on push to `develop` and PRs into `master`    |
+| Worker models | single PHP process                          | `fpm`, `cli-loop`, `roadrunner` matrix (DE-013) — three runtime shapes the load-testing envelope runs against |
+
+## Worker-Model Matrix
+
+The parallel runner (DE-013) drives the same scenarios against
+three runtime shapes. The matrix exists because the bundle has
+no DB-vendor matrix to swap on (the dbal-manager AR-049
+analogue); the worker-model dimension replaces the vendor
+dimension and gives the trend dashboard a way to distinguish
+production-shape runs from conservative-baseline runs.
+
+| Model       | Command prefix                                       | When to use                                  | Fallback |
+|-------------|------------------------------------------------------|----------------------------------------------|----------|
+| `fpm`       | `php -S 127.0.0.1:<port> itests/fixtures/fpm_router.php` | HTTP-fronted apps, FPM is the deployment target | `cli-loop` |
+| `cli-loop`  | `php -d memory_limit=512M`                            | Conservative baseline; no extra harness        | n/a (always available) |
+| `roadrunner`| `rr worker -c itests/fixtures/rr-config.php`           | Long-running worker reference; production-shape runtime | `cli-loop` when `rr` is not on PATH (the envelope records the fallback so the trend dashboard can distinguish the populations) |
+
+All three models ultimately exec the same scenario script; the
+matrix is about runtime harness, not application code. The
+fallback semantics ensure the smoke gate passes on CI hosts
+without `rr` installed.
 
 ## Layout
 
