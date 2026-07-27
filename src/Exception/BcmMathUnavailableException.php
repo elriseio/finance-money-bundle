@@ -9,8 +9,7 @@ use Throwable;
 /**
  * Raised on the first decimal arithmetic call when the host runtime
  * does not provide the BCMath extension. The bundle is BCMath-only by
- * design (ADR-0002); the float-free contract cannot be honoured
- * without it.
+ * design; the float-free contract cannot be honoured without it.
  *
  * The structured context is empty: the cause is environmental, not
  * data-dependent. Operators reading the log need to install the

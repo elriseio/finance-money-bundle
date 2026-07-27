@@ -21,19 +21,18 @@ use InvalidArgumentException;
 /**
  * Immutable monetary value object.
  *
- * The class is `final readonly` per ADR-0004; every arithmetic and
- * comparison operation returns a new instance and never mutates the
- * receiver. Currency mismatch is rejected up-front in every binary
- * operation; cross-currency combination is the sole responsibility
- * of `convert()` and always requires an explicit rate provider.
+ * The class is `final readonly`; every arithmetic and comparison
+ * operation returns a new instance and never mutates the receiver.
+ * Currency mismatch is rejected up-front in every binary operation;
+ * cross-currency combination is the sole responsibility of
+ * `convert()` and always requires an explicit rate provider.
  *
  * Static factories accept either a `Currency` instance or a string
  * code. The string path resolves through a process-wide default
  * registry that the host application installs via
  * `setDefaultRegistry()`; the bundle ships without a default and
  * raises `UnknownCurrencyException` on the first call that needs
- * one. Wave 3 (ADR-0007) wires the registry automatically through
- * the Symfony Bundle container.
+ * one. The Symfony Bundle container wires the registry at boot.
  */
 final readonly class Money implements MoneyInterface
 {
@@ -137,8 +136,8 @@ final readonly class Money implements MoneyInterface
     /**
      * Install (or replace) the process-wide default registry that
      * resolves currency codes passed to static factories. The
-     * registry is normally wired by the Symfony Bundle container in
-     * Wave 3; tests install a hand-rolled registry inline.
+     * registry is normally wired by the Symfony Bundle container at
+     * boot; tests install a hand-rolled registry inline.
      */
     public static function setDefaultRegistry(CurrencyRegistryInterface $registry): void
     {

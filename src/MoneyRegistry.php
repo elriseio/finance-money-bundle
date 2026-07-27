@@ -14,9 +14,8 @@ use Elrise\Finance\Bundle\Money\Contract\CurrencyRegistryInterface;
  * The holder lives outside the `Money` value object because PHP
  * forbids static properties on `readonly` classes; it carries a
  * single mutable slot whose lifetime is the request / worker
- * lifetime. Symfony Bundle integration (Wave 3) wires the holder
- * automatically through the container; tests install the registry
- * inline.
+ * lifetime. The Symfony Bundle container wires the holder at boot;
+ * tests install the registry inline.
  *
  * This class is intentionally minimal and is NOT part of the
  * public value-object contract; the only documented surface is

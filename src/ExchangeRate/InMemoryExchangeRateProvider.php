@@ -15,9 +15,8 @@ use Elrise\Finance\Bundle\Money\Decimal\Decimal;
  *
  * Rates are stored as a map keyed by `"FROM/TO"` (upper-case ISO
  * alpha-3 codes) with multiplicative `Decimal` values; lookups are
- * O(1) and ignore the timestamp. The Wave 2 port (ADR-0006)
- * supplies the production-grade provider with caching, freshness
- * checks, and multi-source aggregation.
+ * O(1) and ignore the timestamp. A future provider implementation
+ * will supply caching, freshness checks, and multi-source aggregation.
  */
 final class InMemoryExchangeRateProvider implements ExchangeRateProviderInterface
 {

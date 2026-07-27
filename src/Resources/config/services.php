@@ -1,6 +1,6 @@
 <?php
 /**
- * Service definitions for the finance-money-bundle (DE-017).
+ * Service definitions for the finance-money-bundle.
  *
  * The bundle ships with a single default
  * `ExchangeRateProviderInterface` implementation

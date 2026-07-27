@@ -15,13 +15,12 @@ use Throwable;
  * surface that PHP 7.x used to ship: it extends `\ArithmeticError`,
  * so any caller catching `\ArithmeticError` continues to work. PHP
  * 8.0 removed the SPL class in favour of `\DivisionByZeroError`;
- * the bundle exposes its own class so the contract stated in
- * ADR-0004 (`Money::dividedBy` raises `DivisionByZeroException`) is
- * satisfied uniformly across the supported PHP range.
+ * the bundle exposes its own class so the contract that
+ * `Money::dividedBy` raises `DivisionByZeroException` is satisfied
+ * uniformly across the supported PHP range.
  *
  * The structured error code `DIVISION_BY_ZERO` is exposed via
- * `errorCode()` for parity with the other bundle exceptions
- * (DE-005 taxonomy).
+ * `errorCode()` for parity with the other bundle exceptions.
  */
 final class DivisionByZeroException extends ArithmeticError
 {

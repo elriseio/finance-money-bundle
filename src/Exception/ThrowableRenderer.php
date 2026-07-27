@@ -27,10 +27,10 @@ use Throwable;
  *  - `line`: the line number.
  *
  * Secret-pattern redaction (allow-list of secret field names, sensitive
- * URL fragments, etc.) is delegated to a Wave 5 adapter per ADR-0009.
- * The current implementation enforces the minimal invariant required by
- * DE-005: the renderer never exposes the raw `value` field of an
- * `InvalidAmountException`; only the SHA-256 `value_hash` is present.
+ * URL fragments, etc.) is delegated to a future adapter; the current
+ * implementation enforces the minimal invariant: the renderer never
+ * exposes the raw `value` field of an `InvalidAmountException`; only
+ * the SHA-256 `value_hash` is present.
  */
 final class ThrowableRenderer
 {

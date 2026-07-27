@@ -10,7 +10,7 @@ use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Loader\PhpFileLoader;
 
 /**
- * Bundle extension for the finance-money-bundle (DE-017).
+ * Bundle extension for the finance-money-bundle.
  *
  * Loads `src/Resources/config/services.php` and exposes the bundle's
  * default wiring:

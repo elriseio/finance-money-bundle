@@ -31,9 +31,8 @@ interface CurrencyRegistryInterface
 
     /**
      * Look up a currency by code. Throws `UnknownCurrencyException`
-     * (DE-005) when the code is absent. The exception context
-     * carries the requested `code` and the registry's
-     * `catalogue_version`.
+     * when the code is absent. The exception context carries the
+     * requested `code` and the registry's `catalogue_version`.
      */
     public function get(string $code): \Elrise\Finance\Bundle\Money\Currency\Currency;
 
@@ -65,8 +64,8 @@ interface CurrencyRegistryInterface
     /**
      * Replace (or insert) the entry for `code($currency)`. On the
      * default immutable registry this throws
-     * `ImmutableRegistryException` (DE-005); mutable registries
-     * accept the call and refresh their internal map.
+     * `ImmutableRegistryException`; mutable registries accept
+     * the call and refresh their internal map.
      */
     public function register(\Elrise\Finance\Bundle\Money\Currency\Currency $currency): void;
 }

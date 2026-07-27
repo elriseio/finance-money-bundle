@@ -13,7 +13,7 @@
  *   - the output JSON is pretty-printed with a trailing newline.
  *
  * Invoked through `composer catalogue:generate`; wired into the
- * pre-publish Make target by DE-006.
+ * pre-publish Make target.
  */
 
 declare(strict_types=1);

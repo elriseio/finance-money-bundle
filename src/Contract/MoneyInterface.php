@@ -12,8 +12,8 @@ use JsonSerializable;
 /**
  * Public contract of the `Money` value object.
  *
- * The contract is frozen by ADR-0004: every method that allocates
- * arithmetic or comparison enforces the receiver's currency as the
+ * Every method that allocates arithmetic or comparison enforces
+ * the receiver's currency as the
  * authoritative scale; converting between currencies goes through
  * the explicit `convert()` adapter, never through arithmetic. This
  * shape stays stable across the 1.x line; new operations are added
@@ -99,7 +99,7 @@ interface MoneyInterface extends JsonSerializable
 
     /**
      * Convert to a different currency using an explicit exchange-rate
-     * provider. Raises `CurrencyMismatchException` (DE-004) when
+     * provider. Raises `CurrencyMismatchException` when
      * `$target` carries the same code as the receiver; raises
      * `ExchangeRateUnavailableException` when the provider cannot
      * produce a rate for the requested pair and timestamp.
@@ -112,8 +112,8 @@ interface MoneyInterface extends JsonSerializable
 
     /**
      * Display string: canonical value + space + ISO-4217 alpha-3
-     * code. Locale-aware formatting and symbol rendering land in
-     * Wave 5 (ADR-0008).
+     * code. Locale-aware formatting and symbol rendering are not
+     * part of the v1 contract.
      */
     public function format(?string $locale = null): string;
 

@@ -16,12 +16,11 @@ use Elrise\Finance\Bundle\Money\Decimal\Decimal;
  * quantises the result to the target currency's scale. Implementations
  * MUST return `null` when the pair is unknown, unavailable, or
  * otherwise unservable; `Money::convert()` translates that `null` into
- * `ExchangeRateUnavailableException` (DE-004).
+ * `ExchangeRateUnavailableException`.
  *
  * Implementations are expected to be immutable and free of hidden
  * I/O on the monetary hot path; caching, multi-source aggregation,
- * and rate freshness checks belong to the Wave 2 port (ADR-0006)
- * and are NOT this contract's concern.
+ * and rate freshness checks are NOT this contract's concern.
  */
 interface ExchangeRateProviderInterface
 {

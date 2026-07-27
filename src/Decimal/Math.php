@@ -14,7 +14,8 @@ use Elrise\Finance\Bundle\Money\Exception\InvalidAmountException;
  * All public methods accept canonical string operands and an int scale.
  * No method is allowed to round-trip through PHP float. When the
  * ext-bcmath extension is unavailable the facade throws a
- * {@see DomainException} (DE-005 taxonomy) on the first call.
+ * `DomainException` (the canonical bundle exception base) on the
+ * first call.
  */
 final class Math
 {

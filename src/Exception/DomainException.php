@@ -27,9 +27,9 @@ use Throwable;
  *    of `Throwable::getCode()` which is reserved for `int`.
  *
  * The class replaces the original `extends \DomainException` placeholder
- * from DE-003 and the `SplDomainException` thin wrapper. Codes are
- * stable strings, not integers, to keep the contract readable in logs
- * and to make renames obvious (see DE-005 acceptance criteria).
+ * and the `SplDomainException` thin wrapper. Codes are stable strings,
+ * not integers, to keep the contract readable in logs and to make
+ * renames obvious.
  */
 abstract class DomainException extends RuntimeException
 {
