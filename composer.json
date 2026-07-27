@@ -60,7 +60,8 @@
         "stan": "phpstan analyse src tests",
         "cs": "phpcs",
         "guard": "phpstan && phpcs",
-        "bench": "phpbench run --report=aggregate"
+        "bench": "phpbench run --report=aggregate",
+        "catalogue:generate": "php src/Resources/config/generate_catalogue.php"
     },
     "minimum-stability": "stable",
     "prefer-stable": true
