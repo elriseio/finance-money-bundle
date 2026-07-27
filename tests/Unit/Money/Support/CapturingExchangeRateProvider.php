@@ -8,6 +8,8 @@ use DateTimeImmutable;
 use Elrise\Finance\Bundle\Money\Contract\ExchangeRateProviderInterface;
 use Elrise\Finance\Bundle\Money\Currency\Currency;
 use Elrise\Finance\Bundle\Money\Decimal\Decimal;
+use Elrise\Finance\Bundle\Money\Money;
+use Elrise\Finance\Bundle\Money\ValueObject\ConversionResult;
 
 /**
  * Test double that captures the timestamp passed to
@@ -36,5 +38,13 @@ final class CapturingExchangeRateProvider implements ExchangeRateProviderInterfa
         $this->lastAt = $at;
 
         return $this->rate;
+    }
+
+    public function rateWithMetadata(Currency $from, Currency $to, DateTimeImmutable $at): ConversionResult
+    {
+        $rate = $this->getRate($from, $to, $at);
+        $this->lastAt = $at;
+
+        return new ConversionResult(Money::zero($from), Money::zero($from), $rate?->canonicalString() ?? '', null, $at);
     }
 }

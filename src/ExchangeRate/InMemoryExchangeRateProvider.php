@@ -8,6 +8,8 @@ use DateTimeImmutable;
 use Elrise\Finance\Bundle\Money\Contract\ExchangeRateProviderInterface;
 use Elrise\Finance\Bundle\Money\Currency\Currency;
 use Elrise\Finance\Bundle\Money\Decimal\Decimal;
+use Elrise\Finance\Bundle\Money\Money;
+use Elrise\Finance\Bundle\Money\ValueObject\ConversionResult;
 
 /**
  * In-memory exchange-rate provider used by tests and by host
@@ -34,5 +36,12 @@ final class InMemoryExchangeRateProvider implements ExchangeRateProviderInterfac
         $key = $from->code() . '/' . $to->code();
 
         return $this->rates[$key] ?? null;
+    }
+
+    public function rateWithMetadata(Currency $from, Currency $to, DateTimeImmutable $at): ConversionResult
+    {
+        $rate = $this->getRate($from, $to, $at);
+
+        return new ConversionResult(Money::zero($from), Money::zero($from), $rate?->canonicalString() ?? '', null, $at);
     }
 }

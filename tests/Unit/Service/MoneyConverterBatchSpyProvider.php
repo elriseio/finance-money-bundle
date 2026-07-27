@@ -8,6 +8,8 @@ use DateTimeImmutable;
 use Elrise\Finance\Bundle\Money\Contract\ExchangeRateProviderInterface;
 use Elrise\Finance\Bundle\Money\Currency\Currency;
 use Elrise\Finance\Bundle\Money\Decimal\Decimal;
+use Elrise\Finance\Bundle\Money\Money;
+use Elrise\Finance\Bundle\Money\ValueObject\ConversionResult;
 
 /**
  * Capturing rate provider for the `convertAll` / `sum` bulk tests.
@@ -30,5 +32,12 @@ final class MoneyConverterBatchSpyProvider implements ExchangeRateProviderInterf
         $this->observed->value[] = $at;
 
         return Decimal::of('1.00', 8);
+    }
+
+    public function rateWithMetadata(Currency $from, Currency $to, DateTimeImmutable $at): ConversionResult
+    {
+        $this->observed->value[] = $at;
+
+        return new ConversionResult(Money::zero($from), Money::zero($from), '1.00000000', null, $at);
     }
 }

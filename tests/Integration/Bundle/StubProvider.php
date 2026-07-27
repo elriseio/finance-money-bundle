@@ -24,4 +24,15 @@ final class StubProvider implements ExchangeRateProviderInterface
     {
         return $this->rate;
     }
+
+    public function rateWithMetadata(Currency $from, Currency $to, DateTimeImmutable $at): \Elrise\Finance\Bundle\Money\ValueObject\ConversionResult
+    {
+        return new \Elrise\Finance\Bundle\Money\ValueObject\ConversionResult(
+            \Elrise\Finance\Bundle\Money\Money::zero($from),
+            \Elrise\Finance\Bundle\Money\Money::zero($from),
+            $this->rate->canonicalString(),
+            self::class,
+            $at,
+        );
+    }
 }

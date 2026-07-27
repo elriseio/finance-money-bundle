@@ -377,6 +377,26 @@ final readonly class Money implements MoneyInterface
         return new self($quantized, $target);
     }
 
+    /**
+     * Same as {@see self::convert()} but returns a
+     * {@see \Elrise\Finance\Bundle\Money\ValueObject\ConversionResult}
+     * carrying the rate string, the provider's logical `source`,
+     * and the sampling `at` timestamp. Useful for audit and
+     * observability consumers that need provenance metadata.
+     */
+    public function convertWithMetadata(
+        Currency $target,
+        ExchangeRateProviderInterface $provider,
+        ?DateTimeImmutable $at = null,
+    ): \Elrise\Finance\Bundle\Money\ValueObject\ConversionResult
+    {
+        $effectiveAt = $at ?? new DateTimeImmutable();
+        $metadata = $provider->rateWithMetadata($this->currency, $target, $effectiveAt);
+        $money = $this->convert($target, $provider, $effectiveAt);
+
+        return new \Elrise\Finance\Bundle\Money\ValueObject\ConversionResult($this, $money, $metadata->rate(), $metadata->source(), $metadata->at());
+    }
+
     public function format(?string $locale = null): string
     {
         unset($locale);

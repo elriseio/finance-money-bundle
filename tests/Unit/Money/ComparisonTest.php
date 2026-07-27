@@ -108,6 +108,14 @@ final class ComparisonTest extends TestCase
                     ['from' => $from->code(), 'to' => $to->code()],
                 );
             }
+
+            public function rateWithMetadata(Currency $from, Currency $to, DateTimeImmutable $at): \Elrise\Finance\Bundle\Money\ValueObject\ConversionResult
+            {
+                throw new ExchangeRateUnavailableException(
+                    'network error',
+                    ['from' => $from->code(), 'to' => $to->code()],
+                );
+            }
         };
 
         $a = Money::of('100.00', $usd);
