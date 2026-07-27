@@ -8,7 +8,7 @@ The composer name is `elriseio/finance-money-bundle` (PSR-4 root
 `Elrise\Finance\Bundle\Money\`). Packagist canonical URL:
 <https://packagist.org/packages/elriseio/finance-money-bundle>.
 
-## [1.0.0]() (2026-07-27) — Initial stable release
+## [0.1.1]() (2026-07-27) — Initial stable release
 
 ### Added
 
