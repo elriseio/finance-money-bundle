@@ -63,6 +63,7 @@
         "stan": "phpstan analyse --memory-limit=512M src tests",
         "cs": "phpcs",
         "guard": "phpstan analyse --memory-limit=512M src tests && phpcs && phpunit --testsuite Property",
+        "itests:envelope": "php itests/bin/run-envelope-check.php",
         "bench": "phpbench run --report=aggregate",
         "catalogue:generate": "php src/Resources/config/generate_catalogue.php"
     },
