@@ -8,6 +8,7 @@ parameters:
         analyseAndScan:
             - tests/Property/Decimal/ErisAutoloader.php
             - tests/Property/Decimal/DecimalPropertyTest.php
+            - tests/Property/Money/MoneyPropertyTest.php
     ergebnis:
         noNullableReturnTypeDeclaration:
             enabled: false
