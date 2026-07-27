@@ -15,6 +15,7 @@ use Elrise\Finance\Bundle\Money\Exception\CurrencyMismatchException;
 use Elrise\Finance\Bundle\Money\Exception\DivisionByZeroException;
 use Elrise\Finance\Bundle\Money\Exception\ExchangeRateUnavailableException;
 use Elrise\Finance\Bundle\Money\Exception\UnknownCurrencyException;
+use Elrise\Finance\Bundle\Money\MoneyRegistry;
 use InvalidArgumentException;
 
 /**
