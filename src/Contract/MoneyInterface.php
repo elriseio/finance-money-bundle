@@ -68,11 +68,21 @@ interface MoneyInterface extends JsonSerializable
     public function abs(): self;
 
     /**
-     * Compare two money values with the same currency.
+     * Compare `$this` against `$other`. When both instances share the
+     * same currency, the comparison uses BCMath `bccomp` semantics on
+     * the canonical amounts. When the currencies differ:
+     *
+     *   - if `$provider` is `null`, the method raises
+     *     `CurrencyMismatchException` (the default behaviour);
+     *   - if `$provider` is a non-null
+     *     {@see ExchangeRateProviderInterface}, the method converts
+     *     `$other` into `$this->currency` via the provider and compares
+     *     the converted amount against `$this->amount`. The conversion
+     *     direction is always into the receiver's currency.
      *
      * @return int -1 when $this < $other, 0 when equal, 1 when $this > $other
      */
-    public function compare(self $other): int;
+    public function compare(self $other, ?\Elrise\Finance\Bundle\Money\Contract\ExchangeRateProviderInterface $provider = null): int;
 
     public function isZero(): bool;
 

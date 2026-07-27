@@ -248,11 +248,25 @@ final readonly class Money implements MoneyInterface
         return new self($this->amount->abs(), $this->currency);
     }
 
-    public function compare(MoneyInterface $other): int
+    public function compare(MoneyInterface $other, ?ExchangeRateProviderInterface $provider = null): int
     {
-        $this->assertSameCurrency($other);
+        if ($this->currency->isSameCurrency($other->currency())) {
+            return $this->amount->compare($other->amount());
+        }
 
-        return $this->amount->compare($other->amount());
+        if ($provider === null) {
+            $this->assertSameCurrency($other);
+        }
+
+        // PHPStan cannot narrow ?T to T after a `=== null` check
+        // on a method parameter, so we bind to a local variable
+        // with an explicit non-nullable type assertion.
+        assert($provider !== null);
+        $providerRef = $provider;
+
+        $converted = $other->convert($this->currency, $providerRef, null);
+
+        return $this->amount->compare($converted->amount());
     }
 
     public function isZero(): bool

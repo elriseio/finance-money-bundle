@@ -4,7 +4,13 @@ declare(strict_types=1);
 
 namespace Elrise\Finance\Bundle\Money\Tests\Unit\Money;
 
+use DateTimeImmutable;
+use Elrise\Finance\Bundle\Money\Contract\ExchangeRateProviderInterface;
 use Elrise\Finance\Bundle\Money\Currency\Currency;
+use Elrise\Finance\Bundle\Money\Decimal\Decimal;
+use Elrise\Finance\Bundle\Money\Exception\CurrencyMismatchException;
+use Elrise\Finance\Bundle\Money\Exception\ExchangeRateUnavailableException;
+use Elrise\Finance\Bundle\Money\ExchangeRate\InMemoryExchangeRateProvider;
 use Elrise\Finance\Bundle\Money\Money;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -29,6 +35,86 @@ final class ComparisonTest extends TestCase
     public function testCompareReturnsSignedInteger(Money $a, Money $b, int $expected): void
     {
         self::assertSame($expected, $a->compare($b));
+    }
+
+    public function testCompareWithDifferentCurrenciesWithoutProviderRaises(): void
+    {
+        $a = Money::of('100.50', Currency::iso('USD'));
+        $b = Money::of('100.50', Currency::iso('EUR'));
+
+        $this->expectException(CurrencyMismatchException::class);
+        $a->compare($b);
+    }
+
+    public function testCompareWithDifferentCurrenciesAndProviderConvertsOther(): void
+    {
+        // $this is the receiver (reference side). $other (EUR) must be
+        // converted INTO $this->currency (USD) before comparison.
+        $usd = Currency::iso('USD');
+        $eur = Currency::iso('EUR');
+        $provider = new InMemoryExchangeRateProvider([
+            'EUR/USD' => Decimal::of('1.10', 8),
+        ]);
+
+        // 100 EUR * 1.10 = 110 USD. $a (USD 100) < $converted (USD 110),
+        // so compare returns -1 ($a is less than $b).
+        $a = Money::of('100.00', $usd);
+        $b = Money::of('100.00', $eur);
+
+        self::assertSame(-1, $a->compare($b, $provider));
+    }
+
+    public function testCompareWithDifferentCurrenciesAndProviderConvertsToReceiver(): void
+    {
+        // When $this is the foreign currency and $other is the
+        // receiver currency, the conversion still goes INTO $this.
+        $usd = Currency::iso('USD');
+        $eur = Currency::iso('EUR');
+        $provider = new InMemoryExchangeRateProvider([
+            'USD/EUR' => Decimal::of('0.90', 8),
+        ]);
+
+        // 100 USD * 0.90 = 90 EUR. $a (EUR 100) > $converted (EUR 90),
+        // so compare returns 1 ($a is greater than $b).
+        $a = Money::of('100.00', $eur);
+        $b = Money::of('100.00', $usd);
+
+        self::assertSame(1, $a->compare($b, $provider));
+    }
+
+    public function testCompareWithSameCurrencyIgnoresProvider(): void
+    {
+        $usd = Currency::iso('USD');
+        $provider = new InMemoryExchangeRateProvider([]);
+
+        // Even with an empty provider (no rates), the compare
+        // succeeds because same-currency compare ignores the provider.
+        $a = Money::of('100.00', $usd);
+        $b = Money::of('50.00', $usd);
+
+        self::assertSame(1, $a->compare($b, $provider));
+    }
+
+    public function testCompareProviderExceptionPropagatesUnwrapped(): void
+    {
+        $usd = Currency::iso('USD');
+        $eur = Currency::iso('EUR');
+
+        $provider = new class implements ExchangeRateProviderInterface {
+            public function getRate(Currency $from, Currency $to, DateTimeImmutable $at): ?Decimal
+            {
+                throw new ExchangeRateUnavailableException(
+                    'network error',
+                    ['from' => $from->code(), 'to' => $to->code()],
+                );
+            }
+        };
+
+        $a = Money::of('100.00', $usd);
+        $b = Money::of('100.00', $eur);
+
+        $this->expectException(ExchangeRateUnavailableException::class);
+        $a->compare($b, $provider);
     }
 
     public function testIsZeroOnZero(): void

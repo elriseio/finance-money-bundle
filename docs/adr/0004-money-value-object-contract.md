@@ -34,7 +34,7 @@ Define `Money` as a `final readonly` class with the following contract:
 - constructor: `public function __construct(Decimal\Decimal $amount, Currency $currency)`. No alternative constructors; static named constructors live on the value object itself.
 - static named constructors: `of(string|int $amount, Currency|string $currency)`, `zero(Currency $currency)`, `fromMinor(int $minorUnits, Currency $currency)`, `fromCanonicalString(string $value, Currency $currency)`, `tryFromAny(mixed $input, Currency $currency): ?self`.
 - arithmetic (all return a new instance, never mutate): `plus`, `minus`, `multipliedBy`, `dividedBy`, `mod`, `negated`, `abs`.
-- comparison: `compare`, `isZero`, `isPositive`, `isNegative`, `equals`.
+- comparison: `compare(?ExchangeRateProviderInterface $provider = null): int` accepts an optional provider to enable cross-currency comparison via `$other->convert($this->currency, $provider)`; without a provider the cross-currency path raises `CurrencyMismatchException`; `isZero`, `isPositive`, `isNegative`, `equals`.
 - allocation: `allocate(int $parts): array<int, Money>` with deterministic distribution of the residual minor units.
 - conversion: `convert(Currency $target, ExchangeRateProviderInterface $provider, ?DateTimeImmutable $at = null): Money`; raises `CurrencyMismatchException` only when called with the same currency, `ExchangeRateUnavailableException` when the provider cannot produce a rate.
 - inspection (no allocation in the hot path): `amount(): Decimal\Decimal`, `currency(): Currency`, `minorUnits(): int`, `canonicalString(): string`.
