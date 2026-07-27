@@ -84,8 +84,11 @@ final class Operands
     }
 
     /**
-     * Pick a currency code uniformly from the curated catalogue
-     * (`src/Resources/config/catalogue.json` per DE-003).
+     * Pick a currency code uniformly from the supplied allow list.
+     *
+     * Each integration scenario builds its own multi-currency allow
+     * list inline via `CurrencyRegistry::fromCatalogue(...)`. This
+     * helper picks uniformly from the caller-supplied allow list.
      *
      * @param list<string> $allowList non-empty list of three-letter ISO codes
      * @param Mt19937|null $engine    optional seed; default seed is {@see self::DEFAULT_SEED}

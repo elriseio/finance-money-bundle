@@ -1,0 +1,5 @@
+{
+    "bundles": {
+        "Elrise\\Finance\\Bundle\\Money\\FinanceMoneyBundle": ["all"]
+    }
+}

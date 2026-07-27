@@ -19,11 +19,11 @@ Proposed (target: accepted at end of Wave 5 in `docs/ROADMAP.md`).
 
 ## Context
 
-The bundle must remain usable in environments that have no Doctrine, no Twig, no Symfony Forms, no Symfony Serializer. Several precedents are relevant:
+The bundle must remain usable in environments that have no Doctrine, no Twig, no Symfony Forms, no Symfony Serializer. Several precedents inform the separation:
 
-- `dashboard/common/components/CurrencyConvertor.php` includes `mappingAmountCurrencies` for DTO bulk conversion; a generic serializer should not force this surface on the core.
-- The reference integration uses a bespoke DB layer; Doctrine is a separate concern.
-- A production-validated reference exposes a `FundToFloatTransformer` for Symfony Forms.
+- A long-running production converter includes a `mappingAmountCurrencies` helper for DTO bulk conversion (amount + currency pairs). A generic serializer should not force this surface on the core.
+- A reference integration uses a bespoke DB layer; Doctrine is a separate concern.
+- A production-validated reference exposes a Symfony Forms `DataTransformer` for fund ↔ float on currency-typed form fields. This surface belongs in the `forms` sub-package, not in the core.
 
 The host application should pay for what it uses. Optional integrations must be installed as separate Composer sub-packages and configured through their own bundles.
 
@@ -32,7 +32,7 @@ The host application should pay for what it uses. Optional integrations must be 
 Split optional integrations into dedicated Composer packages:
 
 - `finance-money-bundle/serializer` (Symfony Serializer normalizer/denormalizer, JSON-LD or RFC-compliant number formats);
-- `finance-money-bundle/forms` (Symfony Forms `MoneyType`, `CurrencyType`, `FundToFloatTransformer`);
+- `finance-money-bundle/forms` (Symfony Forms `MoneyType`, `CurrencyType`, and a `FundToFloatDataTransformer` for the UI ↔ fund bridge);
 - `finance-money-bundle/doctrine` (Doctrine DBAL types for `decimal(30, scale)`, `MoneyType` and `CurrencyType` mapped types, schema introspection helpers);
 - `finance-money-bundle/messenger` (transport-level adapter for monetary payloads, idempotency key derivation from `Money` values);
 - `finance-money-bundle/twig` (Twig filters and form theme fragments);

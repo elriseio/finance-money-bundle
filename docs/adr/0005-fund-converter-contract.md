@@ -19,10 +19,10 @@ Proposed (target: accepted at end of Wave 2 in `docs/ROADMAP.md`).
 
 ## Context
 
-`FundConverter` is the primary integration surface for PSPs, exchanges, and any other system that stores money as an integer with its own scaling (cents, satoshi, viims). Two precedents are documented:
+`FundConverter` is the primary integration surface for PSPs, exchanges, and any other system that stores money as an integer with its own scaling (cents, satoshi, viims). Two industry precedents inform the contract:
 
-- The reference `FundConverterService` defines `convertFloatToFund`, `convertStringToFund`, `convertFundToFloat`, `convertFundToString`, `convertIntToFund($currency, $n, $externalMultiplier)`, `convertFundToInt($currency, $n, $externalMultiplier)`, and `fundToFundConvert`. The `externalMultiplier` parameter is the bridge to PSP conventions.
-- `<vendor>/yii-currency-converter/src/components/CurrencyConverter.php` is a more conservative contract: `hasCode`, `hasOldCode`, `getExponent`, `toMajor`, `toMajorFormatted`, `toMinor`. It does not implement `externalMultiplier` and silently relies on the `CurrencyRepository` for old codes.
+- A long-running production conversion service exposes a full method set: float ↔ string ↔ int ↔ fund, plus an `externalMultiplier` parameter that bridges to PSP conventions (cents for fiat, satoshi for crypto, custom scales for virtual currency). This shape is the closest match to the bundle's needs and is the primary reference for `FundConverterInterface`.
+- A more conservative open-source conversion library exposes a narrower surface: code lookup, exponent lookup, and major ↔ minor conversion. It does not implement `externalMultiplier` and silently relies on a code repository for old codes. This shape is lighter but does not cover PSP integration.
 
 The bundle must support both flows without conflating them: (a) conversion between the canonical `Money` representation and per-currency minor units; (b) conversion between minor units and arbitrary external integer scales (PSP cents, satoshi, custom points).
 

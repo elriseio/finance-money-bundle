@@ -116,7 +116,7 @@ final class CurrencyRegistryTest extends TestCase
     public function testMutableRegistryAcceptsRegister(): void
     {
         $registry = CurrencyRegistry::mutable([], 0);
-        $bonus = Currency::custom('BONUS', 0, 'B', 'Bonus');
+        $bonus = Currency::custom('BONUS', 0, 'Bonus');
 
         $registry->register($bonus);
 
@@ -129,7 +129,7 @@ final class CurrencyRegistryTest extends TestCase
     {
         $registry = CurrencyRegistry::mutable([Currency::crypto('BTC', 8)], 1);
 
-        $updated = Currency::crypto('BTC', 8, 'B', 'Bitcoin (updated)');
+        $updated = Currency::crypto('BTC', 8, '₿ (updated)', 'Bitcoin (updated)');
         $registry->register($updated);
 
         self::assertSame('Bitcoin (updated)', $registry->get('BTC')->name());

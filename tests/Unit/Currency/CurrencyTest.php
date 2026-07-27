@@ -117,12 +117,12 @@ final class CurrencyTest extends TestCase
 
     public function testCustomAcceptsArbitraryScaleAndDefaults(): void
     {
-        $c = Currency::custom('POINTS', 0, 'P', 'Loyalty Points');
+        $c = Currency::custom('POINTS', 0, 'PTS', 'Loyalty Points');
 
         self::assertSame('POINTS', $c->code());
         self::assertSame(0, $c->scale());
         self::assertSame(CurrencyType::Custom, $c->type());
-        self::assertSame('P', $c->symbol());
+        self::assertSame('PTS', $c->symbol());
         self::assertSame('Loyalty Points', $c->name());
     }
 
@@ -144,8 +144,8 @@ final class CurrencyTest extends TestCase
 
     public function testIsSameCurrencyComparesCodeOnly(): void
     {
-        $left = Currency::iso('USD', '840', '$', 'United States dollar');
-        $right = Currency::iso('USD', '999', 'US$', 'United States dollar (alt)');
+        $left = Currency::iso('USD', '840', 'United States dollar');
+        $right = Currency::iso('USD', '999', 'United States dollar (alt)');
         $other = Currency::iso('EUR');
 
         self::assertTrue($left->isSameCurrency($right));

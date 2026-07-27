@@ -22,7 +22,7 @@ Proposed (target: accepted at end of Wave 1 in `docs/ROADMAP.md`).
 The bundle must guarantee deterministic, drift-free monetary arithmetic for high-load Symfony deployments (PHP-FPM, RoadRunner, Swoole, FrankenPHP, Messenger consumers). The current proposal cites two precedents in the local reference archive:
 
 - `<vendor>/precise-number` uses `int $amount + int $exponent` plus `sprintf`/`number_format` for scaling, with `createFromFloat` rounding via `number_format`; this introduces native float round-trips.
-- `dashboard/common/components/CurrencyConvertor.php` uses `(float) $amount * (10 ** exponent)` and `int` cast, leaking binary float drift at every step.
+- A widely deployed decimal conversion helper uses `(float) $amount * (10 ** exponent)` and an `int` cast, leaking binary float drift at every step.
 
 Both patterns fail an audit requirement: any float round-trip on the hot path is incompatible with strict monetary correctness. The bundle must instead centralize decimal scaling on BCMath (or an equivalent pure-string decimal layer) and reserve `float` for display adapters only.
 

@@ -33,7 +33,7 @@ final readonly class Currency implements CurrencyInterface
      *
      * @param string      $alpha3      ISO-4217 alpha-3 code (3 chars, ASCII).
      * @param string|null $numericCode ISO-4217 numeric code (3 digits, ASCII).
-     * @param string|null $symbol      Display symbol; defaults to `$alpha3`.
+     * @param string|null $symbol      Consumer-supplied display symbol; defaults to `$alpha3`. The bundle does not ship canonical symbols — consumers register their own per-locale symbols at the UI edge.
      * @param string|null $name        English name; defaults to `$alpha3`.
      */
     public static function iso(
@@ -64,6 +64,11 @@ final readonly class Currency implements CurrencyInterface
      * Build a currency for a crypto entry. Scale defaults to 0
      * (integer units) when not specified; most production crypto
      * codes override this with the chain-specific scale.
+     *
+     * @param string      $code  Canonical token code.
+     * @param int         $scale Number of fractional digits (0-18).
+     * @param string|null $symbol Consumer-supplied display symbol; defaults to `$code`. The bundle does not ship canonical symbols — consumers register their own per-locale symbols at the UI edge.
+     * @param string|null $name  English name; defaults to `$code`.
      */
     public static function crypto(
         string $code,
@@ -90,6 +95,11 @@ final readonly class Currency implements CurrencyInterface
      * `Custom` codes cover loyalty points, in-game credits, and
      * any other non-ISO and non-crypto unit of value the host
      * application wants to track.
+     *
+     * @param string      $code  Canonical custom code.
+     * @param int         $scale Number of fractional digits (0-18).
+     * @param string|null $symbol Consumer-supplied display symbol; defaults to `$code`. The bundle does not ship canonical symbols — consumers register their own per-locale symbols at the UI edge.
+     * @param string|null $name  English name; defaults to `$code`.
      */
     public static function custom(
         string $code,

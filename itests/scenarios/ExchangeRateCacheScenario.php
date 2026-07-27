@@ -21,7 +21,7 @@ use Elrise\Finance\Bundle\Money\Itests\Fixtures\Operands;
  *
  * The scenario wraps a deterministic
  * {@see InMemoryExchangeRateProvider} (every FROM/TO pair in the
- * curated catalogue resolves with a fixed rate of `1.0`) with the
+ * curated registry resolves with a fixed rate of `1.0`) with the
  * `CachedExchangeRateProvider` decorator (DE-011 fixture) and
  * runs `WorkloadShape::$operations` iterations split roughly 80/20
  * between cache hits and cache misses — the 20% is randomly
@@ -100,34 +100,23 @@ final class ExchangeRateCacheScenario extends AbstractScenario
 
     private static function buildRegistry(): CurrencyRegistryInterface
     {
-        $cataloguePath = dirname(__DIR__, 2) . '/src/Resources/config/catalogue.json';
-        $raw = file_get_contents($cataloguePath);
-        /** @var array{catalogue_version: int, entries: list<array<string, mixed>>} $catalogue */
-        $catalogue = json_decode((string) $raw, true, 512, JSON_THROW_ON_ERROR);
+        $currencies = [
+            Currency::crypto('BTC', 8, 'Bitcoin'),
+            Currency::crypto('ETH', 18, 'Ether'),
+            Currency::crypto('USDT', 6, 'Tether'),
+            Currency::iso('USD', '840', 'US Dollar'),
+            Currency::iso('EUR', '978', 'Euro'),
+            Currency::iso('GBP', '826', 'Pound Sterling'),
+            Currency::iso('JPY', '392', 'Japanese Yen'),
+            Currency::iso('XOF', '952', 'West African CFA franc'),
+        ];
 
-        $currencies = [];
-        foreach ($catalogue['entries'] as $entry) {
-            $code = (string) $entry['code'];
-            $scale = (int) $entry['scale'];
-            $symbol = (string) ($entry['symbol'] ?? $code);
-            $name = (string) ($entry['name'] ?? $code);
-            $type = (string) ($entry['type'] ?? 'Crypto');
-            $currencies[] = $type === 'Fiat'
-                ? Currency::iso($code, null, $symbol, $name)
-                : Currency::crypto($code, $scale, $symbol, $name);
-        }
-
-        return CurrencyRegistry::fromCatalogue($currencies, $catalogue['catalogue_version']);
+        return CurrencyRegistry::fromCatalogue($currencies, 1);
     }
 
     private static function buildInnerProvider(): ExchangeRateProviderInterface
     {
-        $cataloguePath = dirname(__DIR__, 2) . '/src/Resources/config/catalogue.json';
-        $raw = file_get_contents($cataloguePath);
-        /** @var array{entries: list<array<string, mixed>>} $catalogue */
-        $catalogue = json_decode((string) $raw, true, 512, JSON_THROW_ON_ERROR);
-
-        $codes = array_map(static fn (array $e): string => (string) $e['code'], $catalogue['entries']);
+        $codes = ['BTC', 'ETH', 'USDT', 'USD', 'EUR', 'GBP', 'JPY', 'XOF'];
         sort($codes);
 
         $rates = [];

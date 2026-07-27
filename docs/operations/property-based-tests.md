@@ -14,8 +14,8 @@ Each property executes 1000 iterations. Eris reports the seed and shrunk counter
 - Decimal scales: integers from `0` through `8`.
 - Money minor values: integers from `-1000000000000` through `1000000000000` at scale `2`.
 - Allocation sizes: integers from `1` through `50`.
-- Registry extension sizes: integers from `0` through `25` in addition to the curated baseline.
-- Currency codes: bounded selections from canonical ISO and curated catalogue code sets.
+- Registry extension sizes: integers from `0` through `25` in addition to the test-suite seed (the bundle ships no curated baseline; tests build their own registry inline via `CurrencyRegistry::fromCatalogue(...)`).
+- Currency codes: bounded selections from canonical ISO codes; the test suite uses a hard-coded set of 8 codes (BTC, ETH, USDT, USD, EUR, GBP, JPY, XOF) for property-based fuzzing.
 
 ## Locked Invariants
 

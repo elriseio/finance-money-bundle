@@ -23,7 +23,7 @@ The reference archive shows three production-grade patterns for currency metadat
 
 - `<vendor>/currency-enum` (production-validated reference): hard-coded enum with 300+ entries, including ISO-4217, crypto, and chain-specific variants (for example, stable tokens on multiple networks and BEP-20 / TRC-20 variants).
 - `<vendor>/currency-dto` (`<vendor>/currency-dto/src/Currency.php`): plain mutable DTO with `id`, `alpha3`, `number3`, `exponent`; multi-source rate parser aggregates CBR-style, ECB-style, NBG-style, NBS-style, and crypto-CCL parsers behind one facade.
-- `<vendor>/yii-currency-converter` (`<vendor>/yii-currency-converter/src/components/CurrencyConverter.php`): repository-driven `CurrencyRepository::getByCode/getByOldCode`, decorator surface for converting between major and minor with `exponent`-based scaling.
+- A widely deployed open-source conversion library: repository-driven `getByCode` / `getByOldCode` lookups, with a decorator surface for converting between major and minor via `exponent`-based scaling.
 
 The bundle must:
 
@@ -34,15 +34,20 @@ The bundle must:
 
 ## Decision
 
-Define a `Currency` final readonly value object with at minimum:
+Define a `Currency` final readonly value object with the following public contract:
 
 - `code(): string` (uppercase ISO-4217 alpha-3 or canonical custom code);
 - `numericCode(): ?string` (ISO-4217 numeric, nullable for crypto and custom);
 - `scale(): int` (non-negative, fits in a `int8` for the public catalogue);
 - `type(): CurrencyType` (`Fiat`, `Crypto`, `Custom`);
-- `symbol(): string` (preferred display symbol, defaults to `code` when absent);
-- `name(): string` (English name, defaults to `code` when absent);
 - `isSameCurrency(Currency $other): bool` (identity by `code()` only).
+
+The value object additionally carries **consumer-supplied metadata** that is exposed on the concrete class but **not** on the public `CurrencyInterface`:
+
+- `symbol(): string` (display symbol, defaults to `code` when absent);
+- `name(): string` (English name, defaults to `code` when absent).
+
+The `symbol` and `name` fields are **implementation metadata, not contract**: consumers store and retrieve them through the concrete `Currency` class (or via `(Currency) $interface_instance` cast). They are **never used by the bundle core** for arithmetic, conversion, formatting, or any other runtime operation. The bundle does **not** ship canonical symbols in any catalogue, registry, JSON resource, or default. Hosts register their own symbols at the UI edge (typically via Symfony Intl or a per-locale lookup); the bundle's `Money::beautify(string $value, int $precision, string $symbol): string` accepts the symbol as a parameter and inserts it verbatim.
 
 Define `CurrencyRegistryInterface` with:
 
@@ -53,53 +58,9 @@ Define `CurrencyRegistryInterface` with:
 - `byType(CurrencyType $type): array<string, Currency>`;
 - `register(Currency $currency): void` (immutable replacement; the registry freezes prior state for already-issued snapshots).
 
-The default registry ships a curated catalogue generated at build time and validated against an offline JSON Schema. The bundle parses the JSON exactly once at container compile time and exposes the registry as an immutable singleton service. Lookups are O(1) hash map reads.
+The bundle ships no default currency registry. Host applications populate the registry at boot time via `CurrencyRegistry::mutable()->register(...)` (or `CurrencyRegistry::fromCatalogue(...)` for an immutable seed). The registry is generic in-memory storage; the bundle does not own currency data.
 
-The catalogue is versioned (`catalogue_version`) and exposed for diagnostics; a missing version match is a hard error in the container compile pass.
-
-### Curated catalogue v1 scope (locked 2026-07-27 by operator)
-
-The curated catalogue ships with **exactly four (4) codes** covering
-the range of `scale` the host application is reasonably expected
-to encounter, from Bitcoin's smallest unit down to small fiat-like
-display scales. The point is **not** to be a global registry; the
-point is to verify that the bundle's scale, rounding, and
-currency-type machinery work across the full production scale
-range without rounding or precision failures.
-
-```
-BTC  scale=8   type=Crypto    (top of the range; satoshi-level arithmetic)
-ETH  scale=18  type=Crypto    (mid-range; wei-level arithmetic)
-USDT scale=6   type=Crypto    (low-mid; stablecoin, decimal precision)
-XOF  scale=0   type=Fiat      (bottom; zero-decimal fiat, rounding edge case)
-```
-
-Rationale:
-
-- `BTC` and `ETH` together exercise the high-precision end of the
-  crypto scale range (8 and 18 decimals) and the two common
-  external multipliers via `FundConverter` (`100000000` for BTC
-  satoshi, `10^18` for ETH wei).
-- `USDT` exercises the stablecoin mid-range (6 decimals) and the
-  single-network vs multi-network symmetry without pre-loading
-  the chain-specific catalogue subset (`USDTT`, `USDTE`,
-  `BNBBSC`, etc., are out of v1 scope).
-- `XOF` (West African CFA franc) exercises the zero-decimal fiat
-  edge — important because `quantize(0, ...)` is a frequent
-  rounding-test branch and `JPY` is not the only zero-decimal
-  fiat in ISO-4217.
-- The bundle does **not** ship more codes than these four. Host
-  applications register their own currencies through
-  `CurrencyRegistry::mutable()->register(...)` when they need
-  more. DE-003 builds the catalogue from this four-code
-  baseline; Wave 5 (DE-026..DE-030, ADR-0008) does not extend
-  the core catalogue from a sub-package, only from
-  application-level configuration.
-- A future ADR may add `USD`, `EUR`, `RUB`, `KZT`, etc. as a
-  separate task when a real host application needs them. Adding
-  codes is a data change, not an architectural change; the v1
-  baseline is intentionally minimal so that the
-  "what does v1 contain?" question has a sharp answer.
+The v1 baseline does **not** ship any catalogue artefact. Earlier versions of this ADR specified a four-code curated catalogue (BTC / ETH / USDT / XOF) as a test scaffold, but the operator's 2026-07-27 directive explicitly rejected default catalogues in any form (production, test, or fixture). Currency coverage is exercised by the integration scenarios' inline multi-currency seed (`itests/scenarios/*.php` build their own `CurrencyRegistry::fromCatalogue(...)` from inline arrays covering BTC, ETH, USDT, USD, EUR, GBP, JPY, XOF) and by the unit tests' `Currency::crypto(...)` / `Currency::iso(...)` factory calls. The bundle is configuration-agnostic at the registry level.
 
 ## Alternatives
 

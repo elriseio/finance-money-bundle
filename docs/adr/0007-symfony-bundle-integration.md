@@ -29,9 +29,9 @@ The bundle must be a first-class Symfony bundle: container extension, configurat
 
 ## Decision
 
-Ship the bundle under the canonical name `elriseio/finance-money-bundle` with the PSR-4 root namespace `Elrise\Finance\Bundle\Money\` (the source root is `src/` and the bundle class lives in `src/ElriseFinanceMoneyBundle.php` following Symfony bundle naming conventions). Ship `MoneyBundle` as a real Symfony bundle:
+Ship the bundle under the canonical name `elriseio/finance-money-bundle` with the PSR-4 root namespace `Elrise\Finance\Bundle\Money\` (the source root is `src/` and the bundle class lives in `src/FinanceMoneyBundle.php` following Symfony bundle naming conventions). Ship `FinanceMoneyBundle` as a real Symfony bundle:
 
-- bundle class `Elrise\Finance\Bundle\Money\ElriseFinanceMoneyBundle` extends `Symfony\Component\HttpKernel\Bundle\Bundle`;
+- bundle class `Elrise\Finance\Bundle\Money\FinanceMoneyBundle` extends `Symfony\Component\HttpKernel\Bundle\Bundle`;
 - `DependencyInjection\Configuration` (class `Elrise\Finance\Bundle\Money\DependencyInjection\Configuration`) defines the tree:
   - `catalogue` (path, frozen snapshot version, custom currency registrations, allow/deny lists);
   - `default_currency` (fallback code, locale);
@@ -42,7 +42,7 @@ Ship the bundle under the canonical name `elriseio/finance-money-bundle` with th
   - `forms` (default money type, scale policy);
   - `doctrine` (column types, optional enable);
   - `observability` (logger channel, metrics).
-- `DependencyInjection\ElriseFinanceMoneyExtension` loads the configuration and wires services;
+- `DependencyInjection\FinanceMoneyExtension` loads the configuration and wires services;
 - a `Compiler\CatalogueValidationPass` verifies the catalogue at compile time and refuses to boot when the declared catalogue version mismatches the bundled snapshot;
 - a `Compiler\HighLoadGuardPass` rejects unsafe wiring in long-running worker profiles (e.g. blocking HTTP providers, unbounded in-memory caches);
 - `Resources/config/services.php` and `Resources/config/catalogue.json` ship as versioned resources;

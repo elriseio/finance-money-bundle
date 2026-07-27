@@ -118,24 +118,18 @@ final class FundConverterScenario extends AbstractScenario
 
     private static function buildRegistry(): CurrencyRegistryInterface
     {
-        $cataloguePath = dirname(__DIR__, 2) . '/src/Resources/config/catalogue.json';
-        $raw = file_get_contents($cataloguePath);
-        /** @var array{catalogue_version: int, entries: list<array<string, mixed>>} $catalogue */
-        $catalogue = json_decode((string) $raw, true, 512, JSON_THROW_ON_ERROR);
+        $currencies = [
+            Currency::crypto('BTC', 8, 'Bitcoin'),
+            Currency::crypto('ETH', 18, 'Ether'),
+            Currency::crypto('USDT', 6, 'Tether'),
+            Currency::iso('USD', '840', 'US Dollar'),
+            Currency::iso('EUR', '978', 'Euro'),
+            Currency::iso('GBP', '826', 'Pound Sterling'),
+            Currency::iso('JPY', '392', 'Japanese Yen'),
+            Currency::iso('XOF', '952', 'West African CFA franc'),
+        ];
 
-        $currencies = [];
-        foreach ($catalogue['entries'] as $entry) {
-            $code = (string) $entry['code'];
-            $scale = (int) $entry['scale'];
-            $symbol = (string) ($entry['symbol'] ?? $code);
-            $name = (string) ($entry['name'] ?? $code);
-            $type = (string) ($entry['type'] ?? 'Crypto');
-            $currencies[] = $type === 'Fiat'
-                ? Currency::iso($code, null, $symbol, $name)
-                : Currency::crypto($code, $scale, $symbol, $name);
-        }
-
-        return CurrencyRegistry::fromCatalogue($currencies, $catalogue['catalogue_version']);
+        return CurrencyRegistry::fromCatalogue($currencies, 1);
     }
 
     /**
