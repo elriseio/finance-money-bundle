@@ -6,7 +6,7 @@ namespace Elrise\Finance\Bundle\Money\Tests\Unit\Decimal;
 
 use Elrise\Finance\Bundle\Money\Decimal\Math;
 use Elrise\Finance\Bundle\Money\Decimal\RoundingMode;
-use Elrise\Finance\Bundle\Money\Exception\DomainException;
+use Elrise\Finance\Bundle\Money\Exception\DivisionByZeroException;
 use PHPUnit\Framework\TestCase;
 
 final class MathTest extends TestCase
@@ -33,7 +33,7 @@ final class MathTest extends TestCase
 
     public function testDivRejectsZeroDivisor(): void
     {
-        $this->expectException(DomainException::class);
+        $this->expectException(DivisionByZeroException::class);
 
         Math::div('1.0', '0', 2);
     }

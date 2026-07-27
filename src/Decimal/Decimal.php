@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Elrise\Finance\Bundle\Money\Decimal;
 
-use Elrise\Finance\Bundle\Money\Exception\DomainException;
+use Elrise\Finance\Bundle\Money\Exception\DivisionByZeroException;
+use Elrise\Finance\Bundle\Money\Exception\InvalidAmountException;
+use Elrise\Finance\Bundle\Money\Exception\MathScaleException;
 
 /**
  * Immutable decimal value type.
@@ -72,7 +74,7 @@ final readonly class Decimal
         if (is_int($input)) {
             try {
                 return self::fromCanonicalString((string) $input);
-            } catch (DomainException) {
+            } catch (InvalidAmountException | DivisionByZeroException) {
                 return null;
             }
         }
@@ -80,7 +82,7 @@ final readonly class Decimal
         if (is_string($input)) {
             try {
                 return self::fromCanonicalString($input);
-            } catch (DomainException) {
+            } catch (InvalidAmountException | DivisionByZeroException) {
                 return null;
             }
         }
@@ -119,7 +121,7 @@ final readonly class Decimal
     public function dividedBy(self $other): self
     {
         if (Math::isZeroString($other->minor)) {
-            throw new DomainException('Division by zero.', 'decimal.division_by_zero');
+            throw new DivisionByZeroException('Cannot divide by zero.');
         }
 
         $scale = $this->scale;
@@ -268,21 +270,27 @@ final readonly class Decimal
     {
         $value = trim($value);
         if ($value === '') {
-            throw new DomainException('Decimal string is empty.', 'decimal.invalid_string');
+            throw new InvalidAmountException(
+                'Decimal string is empty.',
+                ['input_type' => 'canonical_string', 'value_hash' => hash('sha256', $value)],
+                InvalidAmountException::CODE_EMPTY,
+            );
         }
 
         $lower = strtolower($value);
         if ($lower === 'nan' || $lower === 'inf' || $lower === '-inf' || $lower === '+inf') {
-            throw new DomainException(
+            throw new InvalidAmountException(
                 sprintf('Decimal string %s is not finite.', $value),
-                'decimal.invalid_string',
+                ['input_type' => 'canonical_string', 'value_hash' => hash('sha256', $value)],
+                InvalidAmountException::CODE_NON_NUMERIC,
             );
         }
 
         if (str_contains($value, 'e') || str_contains($value, 'E')) {
-            throw new DomainException(
+            throw new InvalidAmountException(
                 'Scientific notation is not supported in the canonical string.',
-                'decimal.invalid_string',
+                ['input_type' => 'canonical_string', 'value_hash' => hash('sha256', $value)],
+                InvalidAmountException::CODE_NON_NUMERIC,
             );
         }
 
@@ -297,16 +305,18 @@ final readonly class Decimal
         }
 
         if ($value === '' || !self::isDigitsAndOptionalDot($value)) {
-            throw new DomainException(
+            throw new InvalidAmountException(
                 sprintf('Decimal string "%s" is not numeric.', $value),
-                'decimal.invalid_string',
+                ['input_type' => 'canonical_string', 'value_hash' => hash('sha256', $value)],
+                InvalidAmountException::CODE_NON_NUMERIC,
             );
         }
 
         if (substr_count($value, '.') > 1) {
-            throw new DomainException(
+            throw new InvalidAmountException(
                 sprintf('Decimal string "%s" has multiple decimal points.', $value),
-                'decimal.invalid_string',
+                ['input_type' => 'canonical_string', 'value_hash' => hash('sha256', $value)],
+                InvalidAmountException::CODE_NON_NUMERIC,
             );
         }
 
@@ -356,14 +366,15 @@ final readonly class Decimal
     {
         $currentScale = Math::scaleOf($canonical);
         if ($currentScale > $scale) {
-            throw new DomainException(
+            throw new InvalidAmountException(
                 sprintf(
                     'Value "%s" at scale %d carries more precision than the requested scale %d.',
                     $canonical,
                     $currentScale,
                     $scale,
                 ),
-                'decimal.scale_overflow',
+                ['input_type' => 'canonical_string', 'value_hash' => hash('sha256', $canonical)],
+                InvalidAmountException::CODE_SCALE_OVERFLOW,
             );
         }
 
@@ -409,9 +420,10 @@ final readonly class Decimal
     private static function assertNonNegativeScale(int $scale): void
     {
         if ($scale < 0) {
-            throw new DomainException(
+            throw new MathScaleException(
                 sprintf('Scale must be >= 0, got %d.', $scale),
-                'decimal.invalid_scale',
+                ['scale_from' => $scale, 'scale_to' => 0],
+                MathScaleException::CODE_NEGATIVE_SCALE,
             );
         }
     }

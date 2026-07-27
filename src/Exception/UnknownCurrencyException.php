@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Elrise\Finance\Bundle\Money\Exception;
 
-use RuntimeException;
 use Throwable;
 
 /**
@@ -15,37 +14,19 @@ use Throwable;
  * `catalogue_version` of the registry that was asked. The
  * `catalogue_version` lets logs distinguish "code added later in a
  * newer catalogue" from "code never declared anywhere".
- *
- * Extends `\RuntimeException` directly: the canonical
- * `DomainException` base lands in DE-005 and will refactor this
- * hierarchy to add the `withContext()` chainable update; the v1
- * surface is the constructor + `context()` only.
  */
-final class UnknownCurrencyException extends RuntimeException
+final class UnknownCurrencyException extends DomainException
 {
     /**
      * @param array<string, mixed> $context
      */
-    public function __construct(string $message, private readonly array $context = [], ?Throwable $previous = null)
+    public function __construct(string $message, array $context = [], ?Throwable $previous = null)
     {
-        parent::__construct($message, 0, $previous);
+        parent::__construct($message, $context, $previous);
     }
 
-    /**
-     * Stable string code. `getCode()` is reserved by `\Throwable`
-     * (returns `int`) and is not the right surface for a domain
-     * code; this method is the canonical accessor.
-     */
     public function errorCode(): string
     {
         return 'NOT_FOUND';
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    public function context(): array
-    {
-        return $this->context;
     }
 }

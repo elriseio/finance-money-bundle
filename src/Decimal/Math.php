@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Elrise\Finance\Bundle\Money\Decimal;
 
-use Elrise\Finance\Bundle\Money\Exception\DomainException;
+use Elrise\Finance\Bundle\Money\Exception\BcmMathUnavailableException;
+use Elrise\Finance\Bundle\Money\Exception\DivisionByZeroException;
+use Elrise\Finance\Bundle\Money\Exception\InvalidAmountException;
 
 /**
  * Thin BCMath facade.
@@ -52,7 +54,7 @@ final class Math
         self::assertNumericString($right);
 
         if (self::isZeroString($right)) {
-            throw new DomainException('Division by zero.', 'decimal.division_by_zero');
+            throw new DivisionByZeroException('Division by zero.');
         }
 
         return bcdiv($left, $right, $scale);
@@ -336,9 +338,8 @@ final class Math
     private static function assertBcMath(): void
     {
         if (!self::isBcMathAvailable()) {
-            throw new DomainException(
+            throw new BcmMathUnavailableException(
                 'ext-bcmath is required for the decimal arithmetic engine.',
-                'decimal.bcmath_unavailable',
             );
         }
     }
@@ -349,9 +350,10 @@ final class Math
     private static function assertNumericString(string $value): void
     {
         if (!is_numeric($value)) {
-            throw new DomainException(
+            throw new InvalidAmountException(
                 sprintf('Expected a numeric string, got "%s".', $value),
-                'decimal.invalid_numeric_string',
+                ['input_type' => 'numeric_string', 'value_hash' => hash('sha256', $value)],
+                InvalidAmountException::CODE_NON_NUMERIC,
             );
         }
     }

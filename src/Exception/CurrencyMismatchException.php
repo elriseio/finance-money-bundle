@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Elrise\Finance\Bundle\Money\Exception;
 
-use RuntimeException;
 use Throwable;
 
 /**
@@ -13,34 +12,20 @@ use Throwable;
  * currencies.
  *
  * The structured context carries the source and target codes so log
- * aggregators can filter by currency pair without parsing the
- * message.
- *
- * Extends `\RuntimeException` directly: the canonical
- * `DomainException` base lands in DE-005 and will refactor this
- * hierarchy to add the `withContext()` chainable update; the v1
- * surface is the constructor + `context()` only.
+ * aggregators can filter by currency pair without parsing the message.
  */
-final class CurrencyMismatchException extends RuntimeException
+final class CurrencyMismatchException extends DomainException
 {
     /**
      * @param array<string, mixed> $context
      */
-    public function __construct(string $message, private readonly array $context = [], ?Throwable $previous = null)
+    public function __construct(string $message, array $context = [], ?Throwable $previous = null)
     {
-        parent::__construct($message, 0, $previous);
+        parent::__construct($message, $context, $previous);
     }
 
     public function errorCode(): string
     {
         return 'MISMATCH';
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    public function context(): array
-    {
-        return $this->context;
     }
 }

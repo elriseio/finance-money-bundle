@@ -7,7 +7,9 @@ namespace Elrise\Finance\Bundle\Money\Tests\Unit\Decimal;
 use Elrise\Finance\Bundle\Money\Decimal\Decimal;
 use Elrise\Finance\Bundle\Money\Decimal\Math;
 use Elrise\Finance\Bundle\Money\Decimal\RoundingMode;
-use Elrise\Finance\Bundle\Money\Exception\DomainException;
+use Elrise\Finance\Bundle\Money\Exception\DivisionByZeroException;
+use Elrise\Finance\Bundle\Money\Exception\InvalidAmountException;
+use Elrise\Finance\Bundle\Money\Exception\MathScaleException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -30,7 +32,7 @@ final class DecimalTest extends TestCase
 
     public function testOfRejectsEmptyString(): void
     {
-        $this->expectException(DomainException::class);
+        $this->expectException(InvalidAmountException::class);
         $this->expectExceptionMessage('Decimal string is empty.');
 
         Decimal::of('', 2);
@@ -38,21 +40,21 @@ final class DecimalTest extends TestCase
 
     public function testOfRejectsNonNumericString(): void
     {
-        $this->expectException(DomainException::class);
+        $this->expectException(InvalidAmountException::class);
 
         Decimal::of('abc', 2);
     }
 
     public function testOfRejectsScientificNotation(): void
     {
-        $this->expectException(DomainException::class);
+        $this->expectException(InvalidAmountException::class);
 
         Decimal::of('1.5e2', 2);
     }
 
     public function testOfRejectsInfinityAndNan(): void
     {
-        $this->expectException(DomainException::class);
+        $this->expectException(InvalidAmountException::class);
 
         Decimal::of('INF', 2);
     }
@@ -73,14 +75,14 @@ final class DecimalTest extends TestCase
 
     public function testOfRejectsMultipleDots(): void
     {
-        $this->expectException(DomainException::class);
+        $this->expectException(InvalidAmountException::class);
 
         Decimal::of('1.2.3', 2);
     }
 
     public function testOfRejectsNegativeScale(): void
     {
-        $this->expectException(DomainException::class);
+        $this->expectException(MathScaleException::class);
 
         Decimal::of('1.5', -1);
     }
@@ -179,7 +181,7 @@ final class DecimalTest extends TestCase
 
     public function testDividedByThrowsOnZeroDivisor(): void
     {
-        $this->expectException(DomainException::class);
+        $this->expectException(DivisionByZeroException::class);
 
         Decimal::of('1.5', 2)->dividedBy(Decimal::zero(2));
     }
