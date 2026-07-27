@@ -165,6 +165,112 @@ final class MoneyConverterTest extends TestCase
         self::assertSame('0.00250000', $overridden->convert(Money::of('100.000000', $usdt), $btc)->canonicalString());
     }
 
+    public function testConvertAllPreservesOrderAndAppliesSameTimestamp(): void
+    {
+        $usdt = Currency::crypto('USDT', 6);
+        $btc = Currency::crypto('BTC', 8);
+        $registry = self::buildRegistry([$usdt, $btc]);
+
+        $at = new DateTimeImmutable('2026-07-27T00:00:00+00:00');
+        $observedAt = new \stdClass();
+        $observedAt->value = [];
+        $provider = new MoneyConverterBatchSpyProvider($observedAt);
+
+        $converter = new MoneyConverter($provider, $registry, $at);
+        $basket = [
+            Money::of('100.000000', $usdt),
+            Money::of('50.000000', $usdt),
+            Money::of('25.000000', $usdt),
+        ];
+
+        $result = $converter->convertAll($basket, $btc);
+
+        self::assertCount(3, $result);
+        self::assertSame($btc, $result[0]->currency());
+        self::assertSame($btc, $result[1]->currency());
+        self::assertSame($btc, $result[2]->currency());
+
+        // Every element received the same $at timestamp.
+        $observed = $observedAt->value;
+        self::assertCount(3, $observed);
+        for ($i = 0; $i < count($observed); ++$i) {
+            self::assertSame($at->getTimestamp(), $observed[$i]->getTimestamp());
+        }
+    }
+
+    public function testConvertAllEmptyIterableReturnsEmptyList(): void
+    {
+        $usdt = Currency::crypto('USDT', 6);
+        $btc = Currency::crypto('BTC', 8);
+        $registry = self::buildRegistry([$usdt, $btc]);
+        $provider = new InMemoryExchangeRateProvider([]);
+
+        $converter = new MoneyConverter($provider, $registry);
+
+        self::assertSame([], $converter->convertAll([], $btc));
+    }
+
+    public function testSumFoldsMixedCurrenciesIntoSingleMoney(): void
+    {
+        $usdt = Currency::crypto('USDT', 6);
+        $btc = Currency::crypto('BTC', 8);
+        $eth = Currency::crypto('ETH', 18);
+        $registry = self::buildRegistry([$usdt, $btc, $eth]);
+        $provider = new InMemoryExchangeRateProvider([
+            'USDT/BTC' => Decimal::of('0.00002000', 8),
+            'ETH/BTC' => Decimal::of('0.05000000', 8),
+        ]);
+
+        $converter = new MoneyConverter($provider, $registry);
+        $result = $converter->sum(
+            [
+                Money::of('100.000000', $usdt),
+                Money::of('0.50000000', $eth),
+            ],
+            $btc,
+        );
+
+        // 100 USDT * 0.00002000 = 0.00200000 BTC
+        // 0.5  ETH  * 0.05000000 = 0.02500000 BTC
+        // sum = 0.02700000 BTC (scale 8)
+        self::assertSame('0.02700000', $result->canonicalString());
+        self::assertSame($btc, $result->currency());
+    }
+
+    public function testSumEmptyIterableThrowsInvalidArgument(): void
+    {
+        $btc = Currency::crypto('BTC', 8);
+        $registry = self::buildRegistry([$btc]);
+        $provider = new InMemoryExchangeRateProvider([]);
+
+        $converter = new MoneyConverter($provider, $registry);
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Cannot sum zero elements into a target currency.');
+        $converter->sum([], $btc);
+    }
+
+    public function testWithContinuesToWorkWithConvertAllAndSum(): void
+    {
+        $usdt = Currency::crypto('USDT', 6);
+        $btc = Currency::crypto('BTC', 8);
+        $registry = self::buildRegistry([$usdt, $btc]);
+
+        $default = new InMemoryExchangeRateProvider([
+            'USDT/BTC' => Decimal::of('0.00001000', 8),
+        ]);
+        $override = new InMemoryExchangeRateProvider([
+            'USDT/BTC' => Decimal::of('0.00003000', 8),
+        ]);
+
+        $converter = (new MoneyConverter($default, $registry))->with($override);
+
+        $result = $converter->convertAll([Money::of('100.000000', $usdt)], $btc);
+
+        self::assertSame('0.00300000', $result[0]->canonicalString());
+        self::assertSame('0.00300000', $converter->sum([Money::of('100.000000', $usdt)], $btc)->canonicalString());
+    }
+
     public function testInjectedClockOverridesNowForRateAndConvert(): void
     {
         $usdt = Currency::crypto('USDT', 6);

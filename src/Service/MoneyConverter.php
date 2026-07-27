@@ -100,6 +100,63 @@ final readonly class MoneyConverter
         return new self($provider, $this->registry, $this->now);
     }
 
+    /**
+     * Convert every element of `$monies` into the target currency,
+     * applying the same `$at` timestamp (or the same `now()` value
+     * when `$at` is `null`) to every element. The target is
+     * resolved through the registry exactly once.
+     *
+     * Input order is preserved in the output; an empty iterable
+     * returns `[]`.
+     *
+     * @param iterable<Money> $monies
+     *
+     * @return list<Money>
+     */
+    public function convertAll(iterable $monies, Currency|string $target, ?DateTimeImmutable $at = null): array
+    {
+        $resolvedTarget = $this->resolveTarget($target);
+        $effectiveAt = $at ?? $this->now();
+
+        $out = [];
+        foreach ($monies as $money) {
+            $out[] = $money->convert($resolvedTarget, $this->provider, $effectiveAt);
+        }
+
+        return $out;
+    }
+
+    /**
+     * Convert every element of `$monies` into the target currency
+     * and fold the result into a single `Money` via `Money::plus()`.
+     *
+     * Throws `\InvalidArgumentException` when `$monies` is empty
+     * (a zero-element basket has no defined target-currency sum;
+     * the bundle's {@see \Elrise\Finance\Bundle\Money\Exception\DomainException}
+     * base is abstract and the empty-basket condition is an input
+     * validation failure rather than a domain rule).
+     *
+     * @param iterable<Money> $monies
+     */
+    public function sum(iterable $monies, Currency|string $target, ?DateTimeImmutable $at = null): Money
+    {
+        $converted = $this->convertAll($monies, $target, $at);
+
+        if ($converted === []) {
+            throw new \InvalidArgumentException(
+                'Cannot sum zero elements into a target currency.',
+            );
+        }
+
+        $total = $converted[0];
+        $count = count($converted);
+        for ($i = 1; $i < $count; ++$i) {
+            $total = $total->plus($converted[$i]);
+        }
+
+        return $total;
+    }
+
     private function resolveTarget(Currency|string $target): Currency
     {
         if ($target instanceof Currency) {
