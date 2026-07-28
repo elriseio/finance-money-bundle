@@ -22,6 +22,7 @@ This directory is the canonical record of architectural decisions for the bundle
 | [0014](0014-serialization-round-trip-contract.md) | Serialization Round-Trip Contract for `Money::jsonSerialize` | proposed | Wave 5 |
 | [0015](0015-high-load-blocking-gate.md) | Promote High-Load Bench from Advisory to Blocking | proposed | Wave 7 |
 | [0016](0016-money-allocator-service.md) | `MoneyAllocator` as a Separate Service Alongside `Money::allocate` | proposed | Wave 1 |
+| [0017](0017-exchange-rate-providers-sub-package.md) | Exchange-Rate Providers as a First-Party Optional Sub-Package | proposed | Wave 2 |
 
 ## Status Definitions
 
@@ -40,7 +41,7 @@ This directory is the canonical record of architectural decisions for the bundle
 - **Wave 5:** optional adapters as separate sub-packages (0008).
 - **Wave 6:** release lifecycle, observability, operations (0010).
 - **Wave 7:** integration load-testing pipeline (0011).
-- **Cross-wave / deferred:** currency catalog governance (0012), rounding-mode contract (0013), serialization round-trip (0014), blocking bench gate (0015), `MoneyAllocator` service (0016) — accepted in their target wave but cross-cutting across the build.
+- **Cross-wave / deferred:** currency catalog governance (0012), rounding-mode contract (0013), serialization round-trip (0014), blocking bench gate (0015), `MoneyAllocator` service (0016), exchange-rate providers sub-package (0017) — accepted in their target wave but cross-cutting across the build.
 
 ## Cross-References
 

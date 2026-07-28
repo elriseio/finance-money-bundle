@@ -189,7 +189,10 @@ composer bench  # phpbench micro-benchmarks
 ```
 
 All four commands exit non-zero on failure. CI runs the same matrix
-on PHP 8.3, 8.4, and 8.5 against Symfony 7.x and 8.x.
+on PHP 8.3, 8.4, and 8.5; Composer resolves `symfony/*` to the
+highest stable branch that matches the platform PHP
+(Symfony 7.x on PHP 8.3, Symfony 7.x or 8.x on PHP 8.4, Symfony 8.x
+on PHP 8.5).
 
 Custom PHPCS sniffs (`tests/Rules/Money/`):
 
@@ -267,7 +270,6 @@ Budgets are tracked via `phpbench`; regressions fail CI. See
 | PHP | Symfony | BCMath | Status |
 |---|---|---|---|
 | 8.3 | 7.x | required | supported |
-| 8.3 | 8.x | required | supported |
 | 8.4 | 7.x | required | supported |
 | 8.4 | 8.x | required | supported |
 | 8.5 | 8.x | required | supported |

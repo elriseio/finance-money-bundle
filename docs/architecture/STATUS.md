@@ -133,6 +133,8 @@ public docs for leaks of internal project names and vendor paths:
 
 ## Last Updated
 
+2026-07-28 — ADR-0017 added alongside the SPECS for `finance-exchange-rate-providers` and `finance-currency-list`. ADR-0017 mirrors ADR-0012 v2's architectural pattern (hard invariant + sub-package contract + suggest block). The exchange-rate providers sub-package ships concrete implementations of the existing `ExchangeRateProviderInterface` plus a Symfony Bundle for auto-tagging via the existing `finance_money.exchange_rate_provider` DI tag. Freshness policy (`StaleRateException` via `FreshnessChecker`) and caching decorator (`CachedExchangeRateProvider`) are part of the sub-package contract; both are deferred to v1.0.0 of the sub-package, not the bundle core. The bundle's core composer `require` block remains constrained to never depend on either sub-package.
+
 2026-07-28 — ADR-0012 v2 lands within the same architect pass as v1: the third-party `umpirsky/currency-list` proposal is retracted (upstream abandoned) and replaced with a first-party sub-package contract. Bundle core behaviour is unchanged; the bundle composer's `require` block is constrained to never depend on the sub-package. Production-readiness checklist blocker #14 was updated to reflect that ADR-0012 v2 pins the contract, not the physical sub-package shipping.
 
 2026-07-28 — five ADRs drafted in a single architect pass to close deferred decisions from Wave 0 readiness audit and Wave 1 contract gap analysis:
