@@ -212,7 +212,11 @@ The following ❌ items must be closed before tagging v1.0.0:
 12. **Metrics emission** — bundle-level metrics.
 13. **CVE monitoring** — Dependabot or Renovate.
 14. **Sub-packages shipped** — Doctrine, Cycle, Serializer, Forms,
-    Exchange-Rate providers.
+    Exchange-Rate providers, plus `finance-currency-list`
+    (sub-package contract pinned by ADR-0012 v2: core composer
+    `require` block does not depend on the sub-package, the
+    contract is the iterable shape accepted by
+    `CurrencyRegistry::fromExternalCatalogue()`).
 15. **Static analysis security rules** — security-specific
     `ergebnis/phpstan-rules` configuration.
 16. **Code-style enforcement on `tests/`** — extend PHPCS scope.

@@ -125,14 +125,23 @@ public docs for leaks of internal project names and vendor paths:
 
 ## Open Questions
 
-- Which currency catalog is authoritative for releases?
-- Which rounding modes are supported by each operation?
-- What compatibility policy applies when currency metadata changes?
-- Which optional adapters belong in separate packages?
-- When does the high-load throughput gate (phpbench regression)
-  become blocking rather than advisory?
+- ~~Which currency catalog is authoritative for releases?~~ Resolved by ADR-0012.
+- ~~Which rounding modes are supported by each operation?~~ Resolved by ADR-0013.
+- Which optional adapters belong in separate packages? (Partially answered by ADR-0008; serializer/forms/doctrine remain scheduled for Wave 5.)
+- ~~When does the high-load throughput gate become blocking?~~ Resolved by ADR-0015.
+- Serialization format for cross-process payloads (trailing zeros, scale preservation): resolved by ADR-0014 for JSON; binary formats deferred to the serializer sub-package.
 
 ## Last Updated
+
+2026-07-28 — ADR-0012 v2 lands within the same architect pass as v1: the third-party `umpirsky/currency-list` proposal is retracted (upstream abandoned) and replaced with a first-party sub-package contract. Bundle core behaviour is unchanged; the bundle composer's `require` block is constrained to never depend on the sub-package. Production-readiness checklist blocker #14 was updated to reflect that ADR-0012 v2 pins the contract, not the physical sub-package shipping.
+
+2026-07-28 — five ADRs drafted in a single architect pass to close deferred decisions from Wave 0 readiness audit and Wave 1 contract gap analysis:
+- ADR-0012 currency catalog governance (first-party sub-package `elriseio/finance-currency-list` as `suggest`, factory `CurrencyRegistry::fromExternalCatalogue`; v1 umpirsky-based proposal retracted same session after the upstream was confirmed abandoned)
+- ADR-0013 rounding-mode contract (per-operation default table; `?RoundingMode` parameter on divide/multiply/convert)
+- ADR-0014 serialization round-trip contract (canonical `{amount, currency}` JSON, binary forward shape reserved)
+- ADR-0015 promote high-load bench from advisory to blocking (`bench/baseline.json` capture-compute lifecycle, `±10%` tolerance, monthly + release-gate cadence)
+- ADR-0016 `MoneyAllocator` service (separate class preserving `Money::allocate(int)` verbatim; `byRatios` + `toTargets`)
+Index updated in `docs/adr/README.md`. Open questions reduced from five to two pending items.
 
 2026-07-27 — initialized architecture documentation for the empty package repository.
 

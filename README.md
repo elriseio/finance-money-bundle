@@ -177,26 +177,6 @@ elrise_finance_money:
     exchange_rate_provider: 'app.exchange_rate.ecb_provider'
 ```
 
-## Sub-packages
-
-The core bundle is portable. Symfony-specific adapters live in
-separate composer packages under the same vendor namespace:
-
-| Package | Purpose |
-|---|---|
-| `elriseio/finance-money-doctrine` | Doctrine ORM types for `Money` persistence |
-| `elriseio/finance-money-cycle` | Cycle ORM types |
-| `elriseio/finance-money-serializer` | Symfony Serializer Normalizer / Denormalizer |
-| `elriseio/finance-money-forms` | Symfony Forms DataTransformer (`<-> float`) |
-| `elriseio/finance-money-exchange-rate` | Concrete rate providers (`CbrRateProvider`, `EcbRateProvider`, `BinanceRateProvider`, …) — optional companion |
-
-Install only what you need:
-
-```bash
-composer require elriseio/finance-money-doctrine
-composer require elriseio/finance-money-serializer
-```
-
 ## Quality gates
 
 Run the full battery locally before opening a PR:
@@ -368,10 +348,6 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md). Notable requirements:
 
 Report security issues privately — see the GitHub Security tab.
 
-## License
-
-MIT — see [`LICENSE`](LICENSE).
-
 ## Acknowledgements
 
 This bundle consolidates patterns from four production fintech
@@ -380,3 +356,17 @@ documented in [`docs/architecture.md`](docs/architecture.md). The
 acknowledgements section is intentionally generic — no internal
 project names are exposed in public documentation per the
 sanitization contract.
+
+## More examples and more docs
+
+Working examples, end-to-end tutorials, provider recipes,
+and architectural deep-dives live on the project page:
+
+[**elrise.io/projects/finance-money-bundle**](https://elrise.io/projects/finance-money-bundle/)
+
+If something is missing on that page, open an issue on
+GitHub and tag it `docs`.
+
+## License
+
+MIT — see [`LICENSE`](LICENSE).
